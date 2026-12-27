@@ -32,7 +32,12 @@ function AddToCartButton({ item, showToast }) {
   };
 
   return (
-    <button onClick={handleClick} className="btn-add" data-variant="add">
+    <button
+      onClick={handleClick}
+      className="btn-add"
+      data-variant="add"
+      title="Añadir al carrito"
+    >
       <span className="btn-add-icon">🛒</span>
     </button>
   );

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { ELIMINAR_SERIE } from "../mutations";
 import ProductCard from "./ProductCard";
@@ -114,7 +114,9 @@ export default function SerieCard({
       product={product}
       showToast={showToast}
       titulo={serie.Titulo}
-      meta={[serie.Anno, serie.Temporadas != null ? `${serie.Temporadas} temp.` : null].filter(Boolean).join(" · ")}
+      meta={[serie.Anno, serie.Temporadas != null ? `${serie.Temporadas} temp.` : null]
+        .filter(Boolean)
+        .join(" · ")}
       adminButtons={renderAdminSection}
     />
   );

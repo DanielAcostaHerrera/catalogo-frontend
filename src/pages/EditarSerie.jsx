@@ -1,10 +1,10 @@
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useQuery, useMutation } from "@apollo/client";
-import "../App.css";
 import { useReducer, useEffect } from "react";
 import { ACTUALIZAR_SERIE } from "../mutations";
 import { GET_SERIE } from "../graphql";
 import { useAuth, authContext } from "../context/AuthContext";
+import "../styles/rediseño.css";
 
 const formReducer = (state, action) => {
     switch (action.type) {
@@ -12,8 +12,6 @@ const formReducer = (state, action) => {
             return { ...state, ...action.payload };
         case "CHANGE":
             return { ...state, [action.field]: action.value };
-        case "RESET":
-            return action.payload;
         default:
             return state;
     }
@@ -25,23 +23,6 @@ export default function EditarSerie() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const normalizarTexto = (txt) => (txt ? txt.replace(/\\n/g, "\n") : "");
-    const prepararTexto = (txt) =>
-        txt.replace(/\r/g, "").replace(/\n/g, "\\n");
-
-    const validarAnno = (valor) => {
-        if (!/^\d{4}$/.test(valor)) return null;
-        const year = Number(valor);
-        const currentYear = new Date().getFullYear();
-        if (year >= 1970 && year <= currentYear) return year;
-        return null;
-    };
-
-    const { loading, error, data } = useQuery(GET_SERIE, {
-        variables: { id: Number(id) },
-        fetchPolicy: "network-only",
-    });
-
     const [actualizarSerie] = useMutation(ACTUALIZAR_SERIE);
 
     const [form, dispatch] = useReducer(formReducer, {
@@ -52,20 +33,44 @@ export default function EditarSerie() {
         Episodios: "",
     });
 
+    const normalizarTexto = (txt) =>
+        txt ? txt.replace(/\\n/g, "\n") : "";
+
+    const prepararTexto = (txt) =>
+        txt.replace(/\r/g, "").replace(/\n/g, "\\n");
+
+    const validarAnno = (valor) => {
+        if (!/^\d{4}$/.test(valor)) return null;
+
+        const year = Number(valor);
+        const currentYear = new Date().getFullYear();
+
+        if (year >= 1970 && year <= currentYear)
+            return year;
+
+        return null;
+    };
+
+    const { loading, error, data } = useQuery(GET_SERIE, {
+        variables: { id: Number(id) },
+        fetchPolicy: "network-only",
+    });
+
     useEffect(() => {
-        if (data?.serie) {
-            const s = data.serie;
-            dispatch({
-                type: "SET_FORM",
-                payload: {
-                    Titulo: s.Titulo,
-                    Anno: String(s.Anno),
-                    Temporadas: String(s.Temporadas),
-                    Sinopsis: normalizarTexto(s.Sinopsis),
-                    Episodios: normalizarTexto(s.Episodios),
-                },
-            });
-        }
+        if (!data?.serie) return;
+
+        const s = data.serie;
+
+        dispatch({
+            type: "SET_FORM",
+            payload: {
+                Titulo: s.Titulo,
+                Anno: String(s.Anno),
+                Temporadas: String(s.Temporadas),
+                Sinopsis: normalizarTexto(s.Sinopsis),
+                Episodios: normalizarTexto(s.Episodios),
+            },
+        });
     }, [data]);
 
     if (!auth.isLogged || auth.user?.rol !== "admin") {
@@ -73,19 +78,26 @@ export default function EditarSerie() {
         return null;
     }
 
-    if (loading) return (
-        <div className="catalogo-container-moderno">
-            <p className="catalogo-status">Cargando…</p>
-        </div>
-    );
-    if (error) return (
-        <div className="catalogo-container-moderno">
-            <p className="catalogo-status catalogo-status--error">Error: {error.message}</p>
-        </div>
-    );
+    if (loading)
+        return (
+            <div className="bp-detalle-page">
+                <p className="bp-status">Cargando…</p>
+            </div>
+        );
+
+    if (error)
+        return (
+            <div className="bp-detalle-page">
+                <p className="bp-status bp-status--error">
+                    Error: {error.message}
+                </p>
+            </div>
+        );
 
     const s = data.serie;
-    const portadaUrl = `https://catalogo-backend-f4sk.onrender.com/portadas/Portadas Series/${s.Portada}`;
+
+    const portadaUrl =
+        `https://catalogo-backend-f4sk.onrender.com/portadas/Portadas Series/${s.Portada}`;
 
     const handleChange = (e) => {
         dispatch({
@@ -102,19 +114,26 @@ export default function EditarSerie() {
             alert("El título es obligatorio");
             return null;
         }
+
         payload.Titulo = form.Titulo.trim();
 
-        const annoValido = validarAnno(form.Anno);
-        if (annoValido === null) {
-            alert("El año debe ser un número válido entre 1970 y el actual");
+        const anno = validarAnno(form.Anno);
+
+        if (anno === null) {
+            alert("El año debe ser válido");
             return null;
         }
-        payload.Anno = annoValido;
 
-        if (form.Temporadas.trim() === "" || isNaN(Number(form.Temporadas))) {
+        payload.Anno = anno;
+
+        if (
+            form.Temporadas.trim() === "" ||
+            isNaN(Number(form.Temporadas))
+        ) {
             alert("Las temporadas deben ser un número válido");
             return null;
         }
+
         payload.Temporadas = Number(form.Temporadas);
 
         if (form.Sinopsis.trim() !== "")
@@ -126,13 +145,11 @@ export default function EditarSerie() {
         return payload;
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        handleSubmitForm();
-    };
 
-    const handleSubmitForm = async () => {
         const payload = construirPayload();
+
         if (!payload) return;
 
         try {
@@ -140,14 +157,22 @@ export default function EditarSerie() {
                 variables: { data: payload },
                 context: authContext(),
                 refetchQueries: [
-                    { query: GET_SERIE, variables: { id: Number(id) } },
+                    {
+                        query: GET_SERIE,
+                        variables: { id: Number(id) },
+                    },
                 ],
             });
 
             if (res.data.actualizarSerie) {
                 alert("Serie actualizada correctamente");
+
                 navigate(`/serie/${id}`, {
-                    state: { from: location.state?.from || "/catalogo-series" },
+                    state: {
+                        from:
+                            location.state?.from ||
+                            "/catalogo-series",
+                    },
                 });
             } else {
                 alert("No se pudo actualizar la serie");
@@ -166,7 +191,7 @@ export default function EditarSerie() {
                 msg.includes("Unauthorized") ||
                 msg.includes("Forbidden")
             ) {
-                alert("No tienes permisos para realizar esta acción.");
+                alert("No tienes permisos para realizar esta acción");
                 return;
             }
 
@@ -176,45 +201,56 @@ export default function EditarSerie() {
 
     return (
         <>
-            <div className="catalogo-container-moderno">
-                <div className="catalogo-header-moderno">
-                    <p className="store-kicker">Editar título</p>
-                    <h1 className="catalogo-titulo-moderno">{s.Titulo}</h1>
-                    <p className="catalogo-subtitulo-moderno">
+            <div className="bp-bg-fixed" />
+
+            <div className="bp-detalle-page">
+                <div className="bp-detalle-header">
+                    <p className="store-kicker">Editar serie</p>
+                    <h1 className="bp-input-titulo-texto">{s.Titulo}</h1>
+                    <p className="bp-detalle-descripcion">
                         Actualiza los datos de esta serie
                     </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="insertar-form-moderno">
-                    <div className="detalle-container">
-                        <div className="detalle-portada">
+                <form onSubmit={handleSubmit} className="bp-detalle-layout">
+                    <div className="bp-detalle-main">
+                        <div className="bp-detalle-portada">
                             <img
                                 src={portadaUrl}
                                 alt={s.Titulo}
-                                className="detalle-portada-img"
+                                className="bp-detalle-portada-img"
                             />
                         </div>
 
-                        <div className="detalle-info">
-                            <label className="insertar-label">Título</label>
+                        <div className="bp-detalle-info">
+                            <label className="bp-detalle-meta-label">
+                                Título
+                            </label>
+
                             <input
-                                className="input-dark"
+                                className="bp-input-meta-full"
                                 name="Titulo"
                                 value={form.Titulo}
                                 onChange={handleChange}
                             />
 
-                            <label className="insertar-label">Año de estreno</label>
+                            <label className="bp-detalle-meta-label">
+                                Año de estreno
+                            </label>
+
                             <input
-                                className="input-dark"
+                                className="bp-input-meta-full"
                                 name="Anno"
                                 value={form.Anno}
                                 onChange={handleChange}
                             />
 
-                            <label className="insertar-label">Temporadas</label>
+                            <label className="bp-detalle-meta-label">
+                                Temporadas
+                            </label>
+
                             <input
-                                className="input-dark"
+                                className="bp-input-meta-full"
                                 name="Temporadas"
                                 value={form.Temporadas}
                                 onChange={handleChange}
@@ -222,37 +258,45 @@ export default function EditarSerie() {
                         </div>
                     </div>
 
-                    <div className="detalle-extra">
-                        <div className="detalle-card">
-                            <span className="detalle-card-title">Sinopsis</span>
+                    <div className="bp-detalle-extra">
+                        <div className="bp-detalle-card">
+                            <h2 className="bp-detalle-card-title">
+                                Sinopsis
+                            </h2>
+
                             <textarea
-                                className="input-dark"
+                                className="bp-detalle-textarea"
                                 name="Sinopsis"
-                                rows={8}
                                 value={form.Sinopsis}
                                 onChange={handleChange}
                             />
                         </div>
 
-                        <div className="detalle-card">
-                            <span className="detalle-card-title">Episodios</span>
+                        <div className="bp-detalle-card">
+                            <h2 className="bp-detalle-card-title">
+                                Episodios
+                            </h2>
+
                             <textarea
-                                className="input-dark"
+                                className="bp-detalle-textarea"
                                 name="Episodios"
-                                rows={12}
                                 value={form.Episodios}
                                 onChange={handleChange}
                             />
                         </div>
                     </div>
 
-                    <div className="insertar-botones">
-                        <button type="submit" className="btn-dark btn-primary-store">
+                    <div className="bp-detalle-acciones">
+                        <button
+                            type="submit"
+                            className="bp-detalle-add"
+                        >
                             Guardar cambios
                         </button>
+
                         <button
                             type="button"
-                            className="btn-dark"
+                            className="bp-detalle-add"
                             onClick={() => navigate(`/serie/${id}`)}
                         >
                             Cancelar

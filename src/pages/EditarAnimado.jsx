@@ -1,19 +1,17 @@
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useQuery, useMutation } from "@apollo/client";
-import "../App.css";
 import { useReducer, useEffect } from "react";
 import { ACTUALIZAR_ANIMADO } from "../mutations";
 import { GET_ANIMADO } from "../graphql";
 import { useAuth, authContext } from "../context/AuthContext";
+import "../styles/rediseño.css";
 
 const formReducer = (state, action) => {
     switch (action.type) {
-        case 'SET_FORM':
+        case "SET_FORM":
             return { ...state, ...action.payload };
-        case 'CHANGE':
+        case "CHANGE":
             return { ...state, [action.field]: action.value };
-        case 'RESET':
-            return action.payload;
         default:
             return state;
     }
@@ -25,23 +23,6 @@ export default function EditarAnimado() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const normalizarTexto = (txt) => (txt ? txt.replace(/\\n/g, "\n") : "");
-    const prepararTexto = (txt) =>
-        txt.replace(/\r/g, "").replace(/\n/g, "\\n");
-
-    const validarAnno = (valor) => {
-        if (!/^\d{4}$/.test(valor)) return null;
-        const year = Number(valor);
-        const currentYear = new Date().getFullYear();
-        if (year >= 1970 && year <= currentYear) return year;
-        return null;
-    };
-
-    const { loading, error, data } = useQuery(GET_ANIMADO, {
-        variables: { id: Number(id) },
-        fetchPolicy: "network-only",
-    });
-
     const [actualizarAnimado] = useMutation(ACTUALIZAR_ANIMADO);
 
     const [form, dispatch] = useReducer(formReducer, {
@@ -52,20 +33,44 @@ export default function EditarAnimado() {
         Episodios: "",
     });
 
+    const normalizarTexto = (txt) =>
+        txt ? txt.replace(/\\n/g, "\n") : "";
+
+    const prepararTexto = (txt) =>
+        txt.replace(/\r/g, "").replace(/\n/g, "\\n");
+
+    const validarAnno = (valor) => {
+        if (!/^\d{4}$/.test(valor)) return null;
+
+        const year = Number(valor);
+        const currentYear = new Date().getFullYear();
+
+        if (year >= 1970 && year <= currentYear)
+            return year;
+
+        return null;
+    };
+
+    const { loading, error, data } = useQuery(GET_ANIMADO, {
+        variables: { id: Number(id) },
+        fetchPolicy: "network-only",
+    });
+
     useEffect(() => {
-        if (data?.animado) {
-            const a = data.animado;
-            dispatch({
-                type: 'SET_FORM',
-                payload: {
-                    Titulo: a.Titulo,
-                    Anno: String(a.Anno),
-                    Temporadas: String(a.Temporadas),
-                    Sinopsis: normalizarTexto(a.Sinopsis),
-                    Episodios: normalizarTexto(a.Episodios),
-                }
-            });
-        }
+        if (!data?.animado) return;
+
+        const a = data.animado;
+
+        dispatch({
+            type: "SET_FORM",
+            payload: {
+                Titulo: a.Titulo,
+                Anno: String(a.Anno),
+                Temporadas: String(a.Temporadas),
+                Sinopsis: normalizarTexto(a.Sinopsis),
+                Episodios: normalizarTexto(a.Episodios),
+            },
+        });
     }, [data]);
 
     if (!auth.isLogged || auth.user?.rol !== "admin") {
@@ -73,26 +78,32 @@ export default function EditarAnimado() {
         return null;
     }
 
-    if (loading) return (
-        <div className="catalogo-container-moderno">
-            <p className="catalogo-status">Cargando…</p>
-        </div>
-    );
-    if (error) return (
-        <div className="catalogo-container-moderno">
-            <p className="catalogo-status catalogo-status--error">Error: {error.message}</p>
-        </div>
-    );
+    if (loading)
+        return (
+            <div className="bp-detalle-page">
+                <p className="bp-status">Cargando…</p>
+            </div>
+        );
+
+    if (error)
+        return (
+            <div className="bp-detalle-page">
+                <p className="bp-status bp-status--error">
+                    Error: {error.message}
+                </p>
+            </div>
+        );
 
     const a = data.animado;
-    const portadaUrl = `https://catalogo-backend-f4sk.onrender.com/portadas/Portadas Animados/${a.Portada}`;
+
+    const portadaUrl =
+        `https://catalogo-backend-f4sk.onrender.com/portadas/Portadas Animados/${a.Portada}`;
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
         dispatch({
-            type: 'CHANGE',
-            field: name,
-            value: value
+            type: "CHANGE",
+            field: e.target.name,
+            value: e.target.value,
         });
     };
 
@@ -103,19 +114,26 @@ export default function EditarAnimado() {
             alert("El título es obligatorio");
             return null;
         }
+
         payload.Titulo = form.Titulo.trim();
 
-        const annoValido = validarAnno(form.Anno);
-        if (annoValido === null) {
-            alert("El año debe ser un número válido entre 1970 y el actual");
+        const anno = validarAnno(form.Anno);
+
+        if (anno === null) {
+            alert("El año debe ser válido");
             return null;
         }
-        payload.Anno = annoValido;
 
-        if (form.Temporadas.trim() === "" || isNaN(Number(form.Temporadas))) {
+        payload.Anno = anno;
+
+        if (
+            form.Temporadas.trim() === "" ||
+            isNaN(Number(form.Temporadas))
+        ) {
             alert("Las temporadas deben ser un número válido");
             return null;
         }
+
         payload.Temporadas = Number(form.Temporadas);
 
         if (form.Sinopsis.trim() !== "")
@@ -127,13 +145,11 @@ export default function EditarAnimado() {
         return payload;
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        handleSubmitForm();
-    };
 
-    const handleSubmitForm = async () => {
         const payload = construirPayload();
+
         if (!payload) return;
 
         try {
@@ -141,14 +157,22 @@ export default function EditarAnimado() {
                 variables: { data: payload },
                 context: authContext(),
                 refetchQueries: [
-                    { query: GET_ANIMADO, variables: { id: Number(id) } }
+                    {
+                        query: GET_ANIMADO,
+                        variables: { id: Number(id) },
+                    },
                 ],
             });
 
             if (res.data.actualizarAnimado) {
                 alert("Animado actualizado correctamente");
+
                 navigate(`/animado/${id}`, {
-                    state: { from: location.state?.from || "/catalogo-animados" }
+                    state: {
+                        from:
+                            location.state?.from ||
+                            "/catalogo-animados",
+                    },
                 });
             } else {
                 alert("No se pudo actualizar el animado");
@@ -167,7 +191,7 @@ export default function EditarAnimado() {
                 msg.includes("Unauthorized") ||
                 msg.includes("Forbidden")
             ) {
-                alert("No tienes permisos para realizar esta acción.");
+                alert("No tienes permisos para realizar esta acción");
                 return;
             }
 
@@ -176,89 +200,110 @@ export default function EditarAnimado() {
     };
 
     return (
-        <div className="catalogo-container-moderno">
-            <div className="catalogo-header-moderno">
-                <p className="store-kicker">Editar título</p>
-                <h1 className="catalogo-titulo-moderno">{a.Titulo}</h1>
-                <p className="catalogo-subtitulo-moderno">
-                    Actualiza los datos de este animado
-                </p>
+        <>
+            <div className="bp-bg-fixed" />
+
+            <div className="bp-detalle-page">
+                <div className="bp-detalle-header">
+                    <p className="store-kicker">Editar animado</p>
+                    <h1 className="bp-input-titulo-texto">{a.Titulo}</h1>
+                    <p className="bp-detalle-descripcion">
+                        Actualiza los datos de este animado
+                    </p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="bp-detalle-layout">
+                    <div className="bp-detalle-main">
+                        <div className="bp-detalle-portada">
+                            <img
+                                src={portadaUrl}
+                                alt={a.Titulo}
+                                className="bp-detalle-portada-img"
+                            />
+                        </div>
+
+                        <div className="bp-detalle-info">
+                            <label className="bp-detalle-meta-label">
+                                Título
+                            </label>
+
+                            <input
+                                className="bp-input-meta-full"
+                                name="Titulo"
+                                value={form.Titulo}
+                                onChange={handleChange}
+                            />
+
+                            <label className="bp-detalle-meta-label">
+                                Año de estreno
+                            </label>
+
+                            <input
+                                className="bp-input-meta-full"
+                                name="Anno"
+                                value={form.Anno}
+                                onChange={handleChange}
+                            />
+
+                            <label className="bp-detalle-meta-label">
+                                Temporadas
+                            </label>
+
+                            <input
+                                className="bp-input-meta-full"
+                                name="Temporadas"
+                                value={form.Temporadas}
+                                onChange={handleChange}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="bp-detalle-extra">
+                        <div className="bp-detalle-card">
+                            <h2 className="bp-detalle-card-title">
+                                Sinopsis
+                            </h2>
+
+                            <textarea
+                                className="bp-detalle-textarea"
+                                name="Sinopsis"
+                                value={form.Sinopsis}
+                                onChange={handleChange}
+                            />
+                        </div>
+
+                        <div className="bp-detalle-card">
+                            <h2 className="bp-detalle-card-title">
+                                Episodios
+                            </h2>
+
+                            <textarea
+                                className="bp-detalle-textarea"
+                                name="Episodios"
+                                value={form.Episodios}
+                                onChange={handleChange}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="bp-detalle-acciones">
+                        <button
+                            type="submit"
+                            className="bp-detalle-add"
+                        >
+                            Guardar cambios
+                        </button>
+
+                        <button
+                            type="button"
+                            className="bp-detalle-add"
+                            onClick={() => navigate(`/animado/${id}`)}
+                        >
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
             </div>
-
-            <form onSubmit={handleSubmit} className="insertar-form-moderno">
-                <div className="detalle-container">
-                    <div className="detalle-portada">
-                        <img
-                            src={portadaUrl}
-                            alt={a.Titulo}
-                            className="detalle-portada-img"
-                        />
-                    </div>
-
-                    <div className="detalle-info">
-                        <label className="insertar-label">Título</label>
-                        <input
-                            className="input-dark"
-                            name="Titulo"
-                            value={form.Titulo}
-                            onChange={handleChange}
-                        />
-
-                        <label className="insertar-label">Año de estreno</label>
-                        <input
-                            className="input-dark"
-                            name="Anno"
-                            value={form.Anno}
-                            onChange={handleChange}
-                        />
-
-                        <label className="insertar-label">Temporadas</label>
-                        <input
-                            className="input-dark"
-                            name="Temporadas"
-                            value={form.Temporadas}
-                            onChange={handleChange}
-                        />
-                    </div>
-                </div>
-
-                <div className="detalle-extra">
-                    <div className="detalle-card">
-                        <span className="detalle-card-title">Sinopsis</span>
-                        <textarea
-                            className="input-dark"
-                            name="Sinopsis"
-                            rows={8}
-                            value={form.Sinopsis}
-                            onChange={handleChange}
-                        />
-                    </div>
-
-                    <div className="detalle-card">
-                        <span className="detalle-card-title">Episodios</span>
-                        <textarea
-                            className="input-dark"
-                            name="Episodios"
-                            rows={12}
-                            value={form.Episodios}
-                            onChange={handleChange}
-                        />
-                    </div>
-                </div>
-
-                <div className="insertar-botones">
-                    <button type="submit" className="btn-dark btn-primary-store">
-                        Guardar cambios
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-dark"
-                        onClick={() => navigate(`/animado/${id}`)}
-                    >
-                        Cancelar
-                    </button>
-                </div>
-            </form>
-        </div>
+        </>
     );
 }

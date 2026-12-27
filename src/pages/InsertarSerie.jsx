@@ -1,137 +1,139 @@
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import "../App.css";
+import "../styles/rediseño.css";
 import { useState } from "react";
 import { CREAR_SERIE } from "../mutations";
 import { useAuth, authContext } from "../context/AuthContext";
 
 export default function InsertarSerie() {
-    const navigate = useNavigate();
-    const auth = useAuth();
+    const navigate=useNavigate();
+    const auth=useAuth();
 
-    const [Titulo, setTitulo] = useState("");
-    const [Anno, setAnno] = useState("");
-    const [Temporadas, setTemporadas] = useState("");
-    const [Portada, setPortada] = useState("");
-    const [Sinopsis, setSinopsis] = useState("");
-    const [Episodios, setEpisodios] = useState("");
+    const [Titulo,setTitulo]=useState("");
+    const [Anno,setAnno]=useState("");
+    const [Temporadas,setTemporadas]=useState("");
+    const [Portada,setPortada]=useState("");
+    const [Sinopsis,setSinopsis]=useState("");
+    const [Episodios,setEpisodios]=useState("");
 
-    const soloCuatroDigitos = (e, valorActual) => {
-        const allowed = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
+    const soloCuatroDigitos=(e,valorActual)=>{
+        const allowed=["Backspace","Delete","ArrowLeft","ArrowRight","Tab"];
 
-        if (!/[0-9]/.test(e.key) && !allowed.includes(e.key)) {
+        if(!/[0-9]/.test(e.key)&&!allowed.includes(e.key)){
             e.preventDefault();
             return;
         }
 
-        if (!/[0-9]/.test(e.key)) return;
+        if(!/[0-9]/.test(e.key))return;
 
-        const input = e.target;
-        const start = input.selectionStart ?? 0;
-        const end = input.selectionEnd ?? 0;
-        const seleccion = end - start;
-        const longitudActual = valorActual.length;
-        const longitudResultante = longitudActual - seleccion + 1;
+        const input=e.target;
+        const start=input.selectionStart??0;
+        const end=input.selectionEnd??0;
+        const seleccion=end-start;
+        const longitudResultante=valorActual.length-seleccion+1;
 
-        if (longitudResultante > 4) {
-            e.preventDefault();
-        }
+        if(longitudResultante>4)e.preventDefault();
     };
 
-    const prepararTexto = (txt) =>
-        txt.replace(/\r/g, "").replace(/\n/g, "\\n");
+    const prepararTexto=(txt)=>
+        txt.replace(/\r/g,"").replace(/\n/g,"\\n");
 
-    const validarAnno = (valor) => {
-        if (!/^\d{4}$/.test(valor)) return null;
-        const year = Number(valor);
-        const currentYear = new Date().getFullYear();
-        if (year >= 1970 && year <= currentYear) return year;
+    const validarAnno=(valor)=>{
+        if(!/^\d{4}$/.test(valor))return null;
+
+        const year=Number(valor);
+        const currentYear=new Date().getFullYear();
+
+        if(year>=1970&&year<=currentYear)return year;
+
         return null;
     };
 
-    const construirPayload = () => {
-        const payload = {};
+    const construirPayload=()=>{
+        const payload={};
 
-        if (Titulo.trim() === "") {
+        if(Titulo.trim()===""){
             alert("El título es obligatorio");
             return null;
         }
-        payload.Titulo = Titulo.trim();
 
-        const annoValido = validarAnno(Anno);
-        if (annoValido === null) {
+        payload.Titulo=Titulo.trim();
+
+        const annoValido=validarAnno(Anno);
+
+        if(annoValido===null){
             alert("El año debe ser un número válido entre 1970 y el actual");
             return null;
         }
-        payload.Anno = annoValido;
 
-        if (Temporadas.trim() === "" || isNaN(Number(Temporadas))) {
+        payload.Anno=annoValido;
+
+        if(Temporadas.trim()===""||isNaN(Number(Temporadas))){
             alert("Las temporadas deben ser un número válido");
             return null;
         }
-        payload.Temporadas = Number(Temporadas);
 
-        if (Portada.trim() !== "") {
-            let portada = Portada.trim();
+        payload.Temporadas=Number(Temporadas);
 
-            if (portada.includes(".")) {
-                if (!portada.toLowerCase().endsWith(".png")) {
+        if(Portada.trim()!==""){
+            let portada=Portada.trim();
+
+            if(portada.includes(".")){
+                if(!portada.toLowerCase().endsWith(".png")){
                     alert("La portada debe terminar en .png");
                     return null;
                 }
-            } else {
-                portada = portada + ".png";
+            }else{
+                portada+=".png";
             }
 
-            payload.Portada = portada;
+            payload.Portada=portada;
         }
 
-        if (Sinopsis.trim() !== "")
-            payload.Sinopsis = prepararTexto(Sinopsis);
+        if(Sinopsis.trim()!=="")
+            payload.Sinopsis=prepararTexto(Sinopsis);
 
-        if (Episodios.trim() !== "")
-            payload.Episodios = prepararTexto(Episodios);
+        if(Episodios.trim()!=="")
+            payload.Episodios=prepararTexto(Episodios);
 
         return payload;
     };
 
-    const [crearSerie] = useMutation(CREAR_SERIE);
+    const [crearSerie]=useMutation(CREAR_SERIE);
 
-    const handleSubmit = (e) => {
+    const handleSubmit=async(e)=>{
         e.preventDefault();
-        handleSubmitForm();
-    };
 
-    const handleSubmitForm = async () => {
-        const payload = construirPayload();
-        if (!payload) return;
+        const payload=construirPayload();
 
-        try {
-            const res = await crearSerie({
-                variables: { data: payload },
-                context: authContext(),
+        if(!payload)return;
+
+        try{
+            const res=await crearSerie({
+                variables:{data:payload},
+                context:authContext(),
             });
 
-            if (res.data.crearSerie) {
+            if(res.data.crearSerie){
                 alert("Serie añadida correctamente");
                 navigate("/catalogo-series");
-            } else {
+            }else{
                 alert("No se pudo añadir la serie");
             }
-        } catch (err) {
+        }catch(err){
             console.error(err);
 
-            const msg =
-                err?.message ||
-                err?.graphQLErrors?.[0]?.message ||
-                err?.networkError?.result?.errors?.[0]?.message ||
+            const msg=
+                err?.message||
+                err?.graphQLErrors?.[0]?.message||
+                err?.networkError?.result?.errors?.[0]?.message||
                 "";
 
-            if (
-                msg.includes("No autorizado") ||
-                msg.includes("Unauthorized") ||
+            if(
+                msg.includes("No autorizado")||
+                msg.includes("Unauthorized")||
                 msg.includes("Forbidden")
-            ) {
+            ){
                 alert("No tienes permisos para realizar esta acción.");
                 return;
             }
@@ -140,88 +142,107 @@ export default function InsertarSerie() {
         }
     };
 
-    if (!auth.isLogged) {
+    if(!auth.isLogged){
         navigate("/acceso-denegado");
         return null;
     }
 
-    return (
+    return(
         <>
-            <div className="catalogo-container-moderno">
-                <div className="catalogo-header-moderno">
+            <div className="bp-bg-fixed"/>
+
+            <div className="bp-detalle-page">
+                <div className="bp-detalle-header">
                     <p className="store-kicker">Administración</p>
-                    <h1 className="catalogo-titulo-moderno">Añadir serie</h1>
-                    <p className="catalogo-subtitulo-moderno">
-                        Completa los campos para publicar una nueva serie en la tienda
+                    <h1 className="bp-input-titulo-texto">Añadir serie</h1>
+                    <p className="bp-detalle-descripcion">
+                        Completa los datos para publicar una nueva serie en la tienda
                     </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="insertar-form-moderno">
-                    <div className="detalle-container">
-                        <div className="detalle-portada insertar-portada">
-                            <label className="insertar-label">Nombre de la portada (archivo):</label>
+                <form onSubmit={handleSubmit} className="bp-detalle-layout">
+                    <div className="bp-detalle-main">
+                        <div className="bp-detalle-portada">
+                            <label className="bp-detalle-meta-label">
+                                Nombre de la portada
+                            </label>
+
                             <input
-                                className="input-dark"
+                                className="bp-input-meta-full"
                                 value={Portada}
-                                onChange={(e) => setPortada(e.target.value)}
+                                onChange={e=>setPortada(e.target.value)}
                             />
                         </div>
 
-                        <div className="detalle-info">
-                            <label className="insertar-label">Título *</label>
+                        <div className="bp-detalle-info">
+                            <label className="bp-detalle-meta-label">
+                                Título
+                            </label>
+
                             <input
-                                className="input-dark"
+                                className="bp-input-meta-full"
                                 value={Titulo}
-                                onChange={(e) => setTitulo(e.target.value)}
+                                onChange={e=>setTitulo(e.target.value)}
                             />
 
-                            <label className="insertar-label">Año de estreno *</label>
+                            <label className="bp-detalle-meta-label">
+                                Año de estreno
+                            </label>
+
                             <input
-                                className="input-dark"
+                                className="bp-input-meta-full"
                                 value={Anno}
-                                onChange={(e) => setAnno(e.target.value)}
-                                onKeyDown={(e) => soloCuatroDigitos(e, Anno)}
+                                onChange={e=>setAnno(e.target.value)}
+                                onKeyDown={e=>soloCuatroDigitos(e,Anno)}
                             />
 
-                            <label className="insertar-label">Temporadas *</label>
+                            <label className="bp-detalle-meta-label">
+                                Temporadas *
+                            </label>
+
                             <input
-                                className="input-dark"
+                                className="bp-input-meta-full"
                                 value={Temporadas}
-                                onChange={(e) => setTemporadas(e.target.value)}
+                                onChange={e=>setTemporadas(e.target.value)}
                             />
                         </div>
                     </div>
 
-                    <div className="detalle-extra">
-                        <div className="detalle-card">
-                            <span className="detalle-card-title">Sinopsis</span>
+                    <div className="bp-detalle-extra">
+                        <div className="bp-detalle-card">
+                            <h2 className="bp-detalle-card-title">
+                                Sinopsis
+                            </h2>
+
                             <textarea
-                                className="input-dark"
-                                rows={8}
+                                className="bp-detalle-textarea"
                                 value={Sinopsis}
-                                onChange={(e) => setSinopsis(e.target.value)}
+                                onChange={e=>setSinopsis(e.target.value)}
                             />
                         </div>
 
-                        <div className="detalle-card">
-                            <span className="detalle-card-title">Episodios</span>
+                        <div className="bp-detalle-card">
+                            <h2 className="bp-detalle-card-title">
+                                Episodios
+                            </h2>
+
                             <textarea
-                                className="input-dark"
-                                rows={12}
+                                className="bp-detalle-textarea"
                                 value={Episodios}
-                                onChange={(e) => setEpisodios(e.target.value)}
+                                onChange={e=>setEpisodios(e.target.value)}
                             />
                         </div>
                     </div>
 
-                    <div className="insertar-botones">
-                        <button type="submit" className="btn-dark btn-primary-store">
+                    <div className="bp-detalle-acciones">
+                        <button type="submit" className="bp-detalle-add">
                             Añadir serie
                         </button>
+
                         <button
                             type="button"
-                            className="btn-dark"
-                            onClick={() => navigate("/catalogo-series")}
+                            className="bp-detalle-add"
+                            onClick={()=>navigate("/catalogo-series")}
                         >
                             Cancelar
                         </button>
@@ -231,5 +252,4 @@ export default function InsertarSerie() {
         </>
     );
 }
-
 

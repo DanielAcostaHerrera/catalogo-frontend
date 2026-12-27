@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { ELIMINAR_ANIME } from "../mutations";
 import ProductCard from "./ProductCard";
@@ -114,10 +114,11 @@ export default function AnimeCard({
       navigateLink={`/anime/${anime.Id}`}
       navigateState={{ from, precioPorCapitulo }}
       titulo={anime.Titulo}
-      meta={[anime.Anno, anime.Temporadas != null ? `${anime.Temporadas} temp.` : null].filter(Boolean).join(" · ")}
+      meta={[anime.Anno, anime.Temporadas != null ? `${anime.Temporadas} temp.` : null]
+        .filter(Boolean)
+        .join(" · ")}
       imageAlt={anime.Titulo}
       adminButtons={renderAdminSection}
     />
   );
 }
-

@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -13,196 +13,327 @@ import IconButton from "@mui/material/IconButton";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import Divider from "@mui/material/Divider";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+
+const SERVICIOS = [
+    { to: "/catalogo-juegos", label: "Juegos PC", icon: "🎮" },
+    { to: "/catalogo-series", label: "Series", icon: "🎬" },
+    { to: "/catalogo-animados", label: "Animados", icon: "🐭" },
+    { to: "/catalogo-animes", label: "Animes", icon: "🍥" },
+];
 
 export default function Header() {
-  const { cartItems } = useCart();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
-  const [showRegistro, setShowRegistro] = useState(false);
-  const [anchorEl, setAnchorEl] = useState(null);
-  const auth = useAuth();
+    const { cartItems } = useCart();
+    const location = useLocation();
 
-  const handleAvatarClick = (event) => setAnchorEl(event.currentTarget);
-  const handleMenuClose = () => setAnchorEl(null);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [showLogin, setShowLogin] = useState(false);
+    const [showRegistro, setShowRegistro] = useState(false);
+    const [anchorEl, setAnchorEl] = useState(null);
+    const [catalogoAnchor, setCatalogoAnchor] = useState(null);
 
-  return (
-    <header className="site-header">
-      <div className="header-container">
-        
-        {/* 🔹 Bloque izquierdo: menú hamburguesa */}
-        <div className="left-contents">
-          <button
-            className="hamburger-btn"
-            onClick={() => setMenuOpen(true)}
-          >
-            ☰
-          </button>
-        </div>
+    const auth = useAuth();
 
-        {/* 🔹 Bloque central: logo + título */}
-        <div className="center-contents">
-          <div className="logo-box">
-            <NavLink to="/" style={{ display: "inline-block" }}>
-              <img
-                src="/logo.png"
-                alt="PixelPlay Habana"
-                className="logo-img"
-                style={{ height: "60px", cursor: "pointer" }}
-              />
-            </NavLink>
-          </div>
+    const catalogoActivo = SERVICIOS.some(
+        item => location.pathname === item.to
+    );
 
-          <div className="title-box">
-            <span className="header-title">PixelPlay Habana</span>
-          </div>
-        </div>
+    const handleAvatarClick = (event) => setAnchorEl(event.currentTarget);
+    const handleMenuClose = () => setAnchorEl(null);
 
-        {/* 🔹 Bloque derecho: carrito + avatar */}
-        <div className="right-contents">
-          <NavLink to="/carrito" className="header-cart">
-            <Badge
-              badgeContent={cartItems.length}
-              sx={{
-                "& .MuiBadge-badge": {
-                  backgroundColor: "#66c0f4",
-                  color: "#1b2838",
-                  fontWeight: 700,
-                },
-              }}
-            >
-              <ShoppingCartIcon style={{ color: "inherit", cursor: "pointer" }} />
-            </Badge>
-          </NavLink>
+    const handleCatalogoOpen = (event) => setCatalogoAnchor(event.currentTarget);
+    const handleCatalogoClose = () => setCatalogoAnchor(null);
 
-          <IconButton onClick={handleAvatarClick} sx={{ p: 0 }}>
-            <Avatar
-                alt="Usuario"
-                src={
-                    auth.isLogged
-                        ? (auth.user?.rol === "admin" ? "/user-foto.png" : "/user-cliente.png")
-                        : ""
-                }
-                sx={{ width: 40, height: 40, bgcolor: "#1b2838", color: "#c7d5e0" }}
-            >
-                {!auth.isLogged && <AccountCircleIcon />}
-            </Avatar>
-        </IconButton>
+    return (
+        <header className="bp-header">
+            <div className="bp-header-container">
 
-          <Menu
-            anchorEl={anchorEl}
-            open={Boolean(anchorEl)}
-            onClose={handleMenuClose}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
-            slotProps={{
-              paper: {
-                sx: {
-                  bgcolor: "#1b2838",
-                  color: "#c7d5e0",
-                  border: "1px solid rgba(102, 192, 244, 0.2)",
-                  mt: 1,
-                },
-              },
-            }}
-          >
-            {auth.isLogged ? (
-              <MenuItem
-                onClick={() => {
-                  auth.logout();
-                  handleMenuClose();
-                }}
-              >
-                Cerrar sesión
-              </MenuItem>
-            ) : (
-              <>
-                <MenuItem
-                  onClick={() => {
-                    setShowLogin(true);
-                    handleMenuClose();
-                  }}
-                >
-                  Iniciar sesión
-                </MenuItem>
-                <Divider sx={{ borderColor: "rgba(102, 192, 244, 0.1)" }} />
-                <MenuItem
-                  onClick={() => {
-                    setShowRegistro(true);
-                    handleMenuClose();
-                  }}
-                >
-                  Registrarse
-                </MenuItem>
-              </>
-            )}
-          </Menu>
-        </div>
-      </div>
+                <NavLink to="/" className="bp-logo-link">
+                    <img
+                        src="/logo.png"
+                        alt="PixelPlay Habana"
+                        className="bp-logo-img"
+                    />
 
-      {/* 🔹 Menú hamburguesa como Drawer desde la izquierda */}
-      <SwipeableDrawer
-        anchor="left"
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onOpen={() => setMenuOpen(true)}
-        disableDiscovery={true}
-        disableSwipeToOpen={true}
-        slotProps={{
-          paper: {
-            sx: {
-              backgroundColor: "#1b2838",
-              color: "#c7d5e0",
-            },
-          },
-        }}
-      >
-        <div className="drawer-menu-contenido">
-          {/* Logo en el menú (también enlaza a Bienvenida) */}
-          <NavLink to="/" onClick={() => setMenuOpen(false)} className="drawer-menu-logo-link">
-            <div className="drawer-menu-header">
-              <img
-                src="/logo.png"
-                alt="PixelPlay Habana"
-                className="drawer-menu-logo"
-              />
-              <span className="drawer-menu-titulo">PixelPlay Habana</span>
-              <div className="drawer-menu-line"></div>
+                    <div className="bp-logo-info">
+                        <span className="bp-logo-title">
+                            PixelPlay Habana
+                        </span>
+
+                        <span className="bp-logo-subtitle">
+                            El punto de encuentro para gamers y amantes del entretenimiento
+                        </span>
+                    </div>
+                </NavLink>
+
+                <nav className="bp-nav">
+
+                    <NavLink
+                        to="/"
+                        className={({ isActive }) =>
+                            `bp-nav-item${isActive ? " active" : ""}`
+                        }
+                    >
+                        <HomeRoundedIcon fontSize="small" />
+                        Inicio
+                    </NavLink>
+
+                    <button
+                        type="button"
+                        className={`bp-nav-item bp-nav-button${catalogoActivo ? " active" : ""}`}
+                        onClick={handleCatalogoOpen}
+                    >
+                        <AppsRoundedIcon fontSize="small" />
+                        Catálogos
+                        <span className="bp-arrow">▾</span>
+                    </button>
+
+                    <Menu
+                        anchorEl={catalogoAnchor}
+                        open={Boolean(catalogoAnchor)}
+                        onClose={handleCatalogoClose}
+                        anchorOrigin={{
+                            vertical:"bottom",
+                            horizontal:"center",
+                        }}
+                        transformOrigin={{
+                            vertical:"top",
+                            horizontal:"center",
+                        }}
+                        slotProps={{
+                            paper:{
+                                className:"bp-dropdown-paper",
+                            },
+                        }}
+                    >
+                        {SERVICIOS.map((item)=>(
+                            <MenuItem
+                                key={item.to}
+                                component={NavLink}
+                                to={item.to}
+                                onClick={handleCatalogoClose}
+                                className="bp-dropdown-item"
+                            >
+                                <span className="bp-dropdown-icon">
+                                    {item.icon}
+                                </span>
+                                {item.label}
+                            </MenuItem>
+                        ))}
+                    </Menu>
+
+                    <NavLink
+                        to="/info"
+                        className={({ isActive }) =>
+                            `bp-nav-item${isActive ? " active" : ""}`
+                        }
+                    >
+                        <InfoOutlinedIcon fontSize="small" />
+                        Información
+                    </NavLink>
+
+                </nav>
+
+                <div className="bp-header-actions">
+
+                    <NavLink
+                        to="/carrito"
+                        className={({ isActive }) =>
+                            `bp-cart-button${isActive ? " active" : ""}`
+                        }
+                        aria-label="Carrito"
+                    >
+                        <Badge
+                            badgeContent={cartItems.length}
+                            sx={{
+                                "& .MuiBadge-badge":{
+                                    backgroundColor:"#a855f7",
+                                    color:"#ffffff",
+                                    fontWeight:700,
+                                },
+                            }}
+                        >
+                            <ShoppingCartIcon />
+                        </Badge>
+                    </NavLink>
+
+                    <IconButton
+                        onClick={handleAvatarClick}
+                        className="bp-avatar-button"
+                        aria-label="Cuenta de usuario"
+                    >
+                        <Avatar
+                            alt="Usuario"
+                            src={
+                                auth.isLogged
+                                ? auth.user?.rol==="admin"
+                                    ? "/user-foto.png"
+                                    : "/user-cliente.png"
+                                : ""
+                            }
+                        >
+                            {!auth.isLogged && <AccountCircleIcon />}
+                        </Avatar>
+                    </IconButton>
+
+                    <Menu
+                        anchorEl={anchorEl}
+                        open={Boolean(anchorEl)}
+                        onClose={handleMenuClose}
+                        anchorOrigin={{
+                            vertical:"bottom",
+                            horizontal:"right",
+                        }}
+                        transformOrigin={{
+                            vertical:"top",
+                            horizontal:"right",
+                        }}
+                        slotProps={{
+                            paper:{
+                                className:"bp-user-menu",
+                            },
+                        }}
+                    >
+                        {auth.isLogged ? (
+                            <MenuItem
+                                onClick={()=>{
+                                    auth.logout();
+                                    handleMenuClose();
+                                }}
+                            >
+                                Cerrar sesión
+                            </MenuItem>
+                        ):(
+                            <>
+                                <MenuItem
+                                    onClick={()=>{
+                                        setShowLogin(true);
+                                        handleMenuClose();
+                                    }}
+                                >
+                                    Iniciar sesión
+                                </MenuItem>
+
+                                <Divider />
+
+                                <MenuItem
+                                    onClick={()=>{
+                                        setShowRegistro(true);
+                                        handleMenuClose();
+                                    }}
+                                >
+                                    Registrarse
+                                </MenuItem>
+                            </>
+                        )}
+                    </Menu>
+
+                    <button
+                        className="bp-menu-button"
+                        onClick={()=>setMenuOpen(true)}
+                        aria-label="Abrir menú"
+                    >
+                        ☰
+                    </button>
+
+                </div>
+
             </div>
-          </NavLink>
 
-          {/* Enlaces del menú */}
-          <nav className="drawer-menu-nav">
-            <NavLink to="/catalogo-juegos" end onClick={() => setMenuOpen(false)} className="drawer-menu-item">
-              🎮 Juegos
-            </NavLink>
-            <NavLink to="/catalogo-series" onClick={() => setMenuOpen(false)} className="drawer-menu-item">
-              🎬 Series
-            </NavLink>
-            <NavLink to="/catalogo-animados" onClick={() => setMenuOpen(false)} className="drawer-menu-item">
-              🐭 Animados
-            </NavLink>
-            <NavLink to="/catalogo-animes" onClick={() => setMenuOpen(false)} className="drawer-menu-item">
-              🍥 Animes
-            </NavLink>
-          </nav>
+            <SwipeableDrawer
+                anchor="right"
+                open={menuOpen}
+                onClose={()=>setMenuOpen(false)}
+                onOpen={()=>setMenuOpen(true)}
+                disableDiscovery
+                disableSwipeToOpen
+                slotProps={{
+                    paper:{
+                        className:"bp-mobile-drawer",
+                    },
+                }}
+            >
+                <div className="bp-drawer">
+                    <NavLink
+                        to="/"
+                        className="bp-drawer-logo-link"
+                        onClick={()=>setMenuOpen(false)}
+                    >
+                        <img
+                            src="/logo.png"
+                            alt="PixelPlay Habana"
+                            className="bp-drawer-logo"
+                        />
 
-          {/* Separador */}
-          <div className="drawer-menu-divider"></div>
+                        <span className="bp-drawer-title">
+                            PixelPlay Habana
+                        </span>
+                    </NavLink>
 
-          {/* Información del negocio */}
-          <NavLink to="/info" onClick={() => setMenuOpen(false)} className="drawer-menu-item">
-            ❓ Información del negocio
-          </NavLink>
-        </div>
-      </SwipeableDrawer>
+                    <nav className="bp-drawer-nav">
 
-      {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
-      {showRegistro && <RegistroModal onClose={() => setShowRegistro(false)} />}
-    </header>
-  );
+                        <NavLink
+                            to="/"
+                            className="bp-drawer-item"
+                            onClick={()=>setMenuOpen(false)}
+                        >
+                            <HomeRoundedIcon fontSize="small" />
+                            Inicio
+                        </NavLink>
+
+                        <p className="bp-drawer-section">
+                            Catálogo
+                        </p>
+
+                        {SERVICIOS.map((item)=>(
+                            <NavLink
+                                key={item.to}
+                                to={item.to}
+                                className="bp-drawer-item"
+                                onClick={()=>setMenuOpen(false)}
+                            >
+                                <span>{item.icon}</span>
+                                {item.label}
+                            </NavLink>
+                        ))}
+
+                        <div className="bp-drawer-divider" />
+
+                        <NavLink
+                            to="/info"
+                            className="bp-drawer-item"
+                            onClick={()=>setMenuOpen(false)}
+                        >
+                            <InfoOutlinedIcon fontSize="small" />
+                            Información
+                        </NavLink>
+
+                    </nav>
+                </div>
+            </SwipeableDrawer>
+
+            {showLogin && (
+                <LoginModal
+                    onClose={()=>setShowLogin(false)}
+                    onRegister={()=>{
+                        setShowLogin(false);
+                        setShowRegistro(true);
+                    }}
+                />
+            )}
+
+            {showRegistro && (
+                <RegistroModal
+                    onClose={()=>setShowRegistro(false)}
+                    onLogin={()=>{
+                        setShowRegistro(false);
+                        setShowLogin(true);
+                    }}
+                />
+            )}
+
+        </header>
+    );
 }
-
-
-
-
-

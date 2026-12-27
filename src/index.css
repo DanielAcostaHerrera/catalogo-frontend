@@ -2,9 +2,9 @@
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color-scheme: light dark;
+  color-scheme: dark;
   color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  background-color: transparent;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -20,21 +20,20 @@ html, body, #root {
   padding: 0;
   width: 100%;
   min-height: 100vh;
-  background-color: #1b2838;
+  background: transparent !important;
 }
 
 body {
-  display: flex;
-  flex-direction: column;
   min-height: 100vh;
-  background-color: #1b2838;
+  background: transparent !important;
   color: #c7d5e0;
 }
 
 #root {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+  position: relative;   /* CAMBIO: crea stacking context */
+  z-index: 0;           /* CAMBIO */
+  min-height: 100vh;
+  background: transparent !important;
 }
 
 img {

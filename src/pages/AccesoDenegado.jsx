@@ -1,30 +1,50 @@
 import { useNavigate } from "react-router-dom";
+import { FaLock } from "react-icons/fa";
+import "../styles/rediseño.css";
 
 export default function AccesoDenegado() {
     const navigate = useNavigate();
 
     return (
-        <div className="catalogo-container-moderno">
-            <div className="acceso-denegado-container">
-                <div className="acceso-denegado-content">
-                    <p className="store-kicker">Permisos</p>
-                    <div className="acceso-denegado-icono">🚫</div>
-                    <h1 className="acceso-denegado-titulo">Acceso denegado</h1>
-                    <p className="acceso-denegado-texto">
-                        No tienes permisos para acceder a esta sección.
-                    </p>
-                    <p className="acceso-denegado-subtexto">
-                        Debes iniciar sesión como administrador para ver esta página.
-                    </p>
-                    <button
-                        className="btn-dark btn-primary-store"
-                        onClick={() => navigate("/")}
-                        style={{ marginTop: "20px" }}
-                    >
-                        Volver al inicio
-                    </button>
+        <>
+            <div className="bp-bg-fixed" aria-hidden="true" />
+
+            <div className="bp-detalle-page">
+                <div className="bp-denegado-wrapper">
+
+                    <div className="bp-denegado-card">
+
+                        <div className="bp-denegado-icono">
+                            <FaLock />
+                        </div>
+
+                        <p className="bp-denegado-kicker">
+                            Seguridad
+                        </p>
+
+                        <h1 className="bp-denegado-titulo">
+                            Acceso restringido
+                        </h1>
+
+                        <p className="bp-denegado-texto">
+                            No tienes permisos para acceder a esta sección.
+                        </p>
+
+                        <p className="bp-denegado-subtexto">
+                            Inicia sesión con una cuenta de administrador para continuar.
+                        </p>
+
+                        <button
+                            className="bp-denegado-btn"
+                            onClick={() => navigate("/")}
+                        >
+                            Volver al inicio
+                        </button>
+
+                    </div>
+
                 </div>
             </div>
-        </div>
+        </>
     );
 }

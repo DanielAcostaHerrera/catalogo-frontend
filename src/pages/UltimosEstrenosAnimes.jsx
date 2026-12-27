@@ -3,8 +3,12 @@ import { useQuery } from "@apollo/client";
 import { GET_ULTIMOS_ESTRENOS_ANIMES } from "../graphql";
 import AnimeCard from "../components/AnimeCard";
 import Paginacion from "../components/Paginacion";
-import "../App.css";
 import { useLocation, useSearchParams } from "react-router-dom";
+import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
+import "../styles/rediseño.css";
+
+const BASE = import.meta.env.BASE_URL;
+const FONDO_URL = `${BASE}fondo.png`;
 
 export default function UltimosEstrenosAnimes({ showToast }) {
     const location = useLocation();
@@ -46,15 +50,15 @@ export default function UltimosEstrenosAnimes({ showToast }) {
 
     if (loading) {
         return (
-            <div className="catalogo-container-moderno">
-                <p className="catalogo-status">Cargando…</p>
+            <div className="bp-catalogo">
+                <p className="bp-status">Cargando…</p>
             </div>
         );
     }
     if (error) {
         return (
-            <div className="catalogo-container-moderno">
-                <p className="catalogo-status catalogo-status--error">Error: {error.message}</p>
+            <div className="bp-catalogo">
+                <p className="bp-status bp-status--error">Error: {error.message}</p>
             </div>
         );
     }
@@ -68,51 +72,79 @@ export default function UltimosEstrenosAnimes({ showToast }) {
     const animesPagina = animes.slice(startIndex, endIndex);
 
     return (
-        <div className="catalogo-container-moderno">
-            <div className="catalogo-header-moderno">
-                <p className="store-kicker">Animes</p>
-                <h1 className="catalogo-titulo-moderno">Últimos estrenos</h1>
-                <p className="catalogo-subtitulo-moderno">
-                    Los animes más recientes añadidos al catálogo
-                </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="ultimos-estrenos-form">
-                <label className="ultimos-estrenos-label">
-                    Mostrar:
-                </label>
-                <input
-                    type="text"
-                    value={tempLimit}
-                    onChange={(e) => setTempLimit(e.target.value)}
-                    onKeyDown={soloNumeros}
-                    className="ultimos-estrenos-input"
-                />
-                <button type="submit" className="btn-dark">
-                    Actualizar
-                </button>
-            </form>
-
-            <div className="catalogo-grid-moderno">
-                {animesPagina.map((a) => (
-                    <AnimeCard
-                        key={a.Id}
-                        anime={a}
-                        showToast={showToast}
-                        from={location.pathname + location.search}
-                    />
-                ))}
-            </div>
-
-            <Paginacion
-                page={page}
-                totalPages={totalPages}
-                onPageChange={(p) => {
-                    setPage(p);
-                    const params = { page: p, limit };
-                    setSearchParams(params);
+        <>
+            <div
+                className="bp-bg-fixed"
+                aria-hidden="true"
+                style={{
+                    backgroundImage: `linear-gradient(rgba(7,10,15,0.55), rgba(7,10,15,0.78)), url(${FONDO_URL})`,
                 }}
             />
-        </div>
+
+            <div className="bp-catalogo">
+                {/* CABECERA */}
+                <section className="bp-catalogo-head">
+                    <div className="bp-catalogo-head-left">
+                        <div className="bp-catalogo-icon">
+                            <LocalFireDepartmentIcon />
+                        </div>
+                        <div>
+                            <h1 className="bp-catalogo-titulo">Últimos estrenos</h1>
+                            <p className="bp-catalogo-sub">
+                                Los animes más recientes añadidos al catálogo de animes
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="bp-catalogo-head-right">
+                        <form onSubmit={handleSubmit} className="bp-limit-select">
+                            <span>Mostrar:</span>
+                            <input
+                                type="text"
+                                value={tempLimit}
+                                onChange={(e) => setTempLimit(e.target.value)}
+                                onKeyDown={soloNumeros}
+                                className="bp-filtro-input"
+                                style={{ width: "80px", textAlign: "center" }}
+                            />
+                            <button type="submit" className="bp-btn">
+                                Actualizar
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <div className="bp-catalogo-divider" />
+
+                {/* GRID */}
+                <div className="bp-catalogo-grid">
+                    {animesPagina.map((a) => (
+                        <AnimeCard
+                            key={a.Id}
+                            anime={a}
+                            showToast={showToast}
+                            from={location.pathname + location.search}
+                        />
+                    ))}
+                </div>
+
+                {/* PAGINACIÓN */}
+                <div className="bp-catalogo-paginacion">
+                    <span className="bp-catalogo-count">
+                        Mostrando {startIndex + 1} - {Math.min(endIndex, limit)} de {limit.toLocaleString()} animes
+                    </span>
+
+                    <Paginacion
+                        page={page}
+                        totalPages={totalPages}
+                        onPageChange={(p) => {
+                            setPage(p);
+                            const params = { page: p, limit };
+                            setSearchParams(params);
+                        }}
+                    />
+                </div>
+            </div>
+        </>
     );
 }

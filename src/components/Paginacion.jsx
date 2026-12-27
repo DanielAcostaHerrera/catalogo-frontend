@@ -4,29 +4,35 @@ export default function Paginacion({ page, totalPages, onPageChange }) {
     const [inputPage, setInputPage] = useState("");
 
     const getPages = () => {
-        const pages = [];
+        if (totalPages <= 10) {
+            return Array.from({ length: totalPages }, (_, i) => i + 1);
+        }
 
-        pages.push(1);
-
+        const pages = [1];
         let start = Math.max(2, page - 4);
         let end = Math.min(totalPages - 1, page + 4);
 
-        const visibleCount = end - start + 1;
-        if (visibleCount < 8) {
-            const deficit = 8 - visibleCount;
-            if (start > 2) {
-                start = Math.max(2, start - deficit);
-            } else {
-                end = Math.min(totalPages - 1, end + deficit);
-            }
+        if (page <= 5) {
+            start = 2;
+            end = 9;
+        } else if (page >= totalPages - 4) {
+            start = totalPages - 8;
+            end = totalPages - 1;
         }
 
         for (let i = start; i <= end; i++) {
             pages.push(i);
         }
 
-        if (totalPages > 1) {
-            pages.push(totalPages);
+        pages.push(totalPages);
+
+        // Asegurar máximo 10 opciones (1 + intermedias + última)
+        if (pages.length > 10) {
+            const trimmed = [pages[0]];
+            const middle = pages.slice(1, -1);
+            const firstPart = middle.slice(0, 4);
+            const lastPart = middle.slice(-4);
+            return [...trimmed, ...firstPart, ...lastPart, pages[pages.length - 1]];
         }
 
         return pages;
@@ -45,18 +51,20 @@ export default function Paginacion({ page, totalPages, onPageChange }) {
         }
     };
 
+    if (totalPages <= 1) return null;
+
     return (
         <div className="paginacion-container">
+            {/* FILA 1: botones de página */}
             <div className="paginacion-botones">
-                {page > 1 && (
-                    <button
-                        className="btn-dark"
-                        onClick={() => onPageChange(page - 1)}
-                        aria-label="Página anterior"
-                    >
-                        «
-                    </button>
-                )}
+                <button
+                    className="paginacion-btn"
+                    onClick={() => onPageChange(page - 1)}
+                    disabled={page <= 1}
+                    aria-label="Página anterior"
+                >
+                    ‹
+                </button>
 
                 {pages.map((p, idx) => {
                     const prev = pages[idx - 1];
@@ -67,7 +75,9 @@ export default function Paginacion({ page, totalPages, onPageChange }) {
                                 <span className="paginacion-ellipsis">…</span>
                             )}
                             <button
-                                className={`btn-dark ${p === page ? 'paginacion-btn-activo' : ''}`}
+                                className={`paginacion-btn ${
+                                    p === page ? "paginacion-btn-activo" : ""
+                                }`}
                                 onClick={() => onPageChange(p)}
                                 aria-current={p === page ? "page" : undefined}
                             >
@@ -77,21 +87,22 @@ export default function Paginacion({ page, totalPages, onPageChange }) {
                     );
                 })}
 
-                {page < totalPages && (
-                    <button
-                        className="btn-dark"
-                        onClick={() => onPageChange(page + 1)}
-                        aria-label="Página siguiente"
-                    >
-                        »
-                    </button>
-                )}
+                <button
+                    className="paginacion-btn"
+                    onClick={() => onPageChange(page + 1)}
+                    disabled={page >= totalPages}
+                    aria-label="Página siguiente"
+                >
+                    ›
+                </button>
             </div>
 
+            {/* FILA 2: Página X de Y */}
             <div className="paginacion-info">
                 Página {page} de {totalPages}
             </div>
 
+            {/* FILA 3: input + Ir */}
             <div className="paginacion-ir">
                 <input
                     type="text"
@@ -100,10 +111,8 @@ export default function Paginacion({ page, totalPages, onPageChange }) {
                     value={inputPage}
                     onChange={(e) => {
                         const value = e.target.value;
-
                         if (/^\d*$/.test(value)) {
                             const num = parseInt(value, 10);
-
                             if (value === "" || (num >= 1 && num <= totalPages)) {
                                 setInputPage(value);
                             }
@@ -119,7 +128,7 @@ export default function Paginacion({ page, totalPages, onPageChange }) {
                     aria-label="Ingresar número de página"
                 />
                 <button
-                    className="btn-dark"
+                    className="paginacion-btn paginacion-btn-ir"
                     onClick={handleGo}
                 >
                     Ir

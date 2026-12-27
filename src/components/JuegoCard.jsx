@@ -1,4 +1,4 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { ELIMINAR_JUEGO } from "../mutations";
 import ProductCard from "./ProductCard";
@@ -20,7 +20,12 @@ export default function JuegoCard({ juego, showToast, from }) {
 
   const renderAdminSection = () => (
     <>
-      <button onClick={handleEdit} className="btn-add" data-variant="edit">
+      <button
+        onClick={handleEdit}
+        className="btn-add"
+        data-variant="edit"
+        title="Editar"
+      >
         ✏️
       </button>
 
@@ -63,6 +68,7 @@ export default function JuegoCard({ juego, showToast, from }) {
         }}
         className="btn-add"
         data-variant="delete"
+        title="Eliminar"
       >
         🗑️
       </button>
@@ -92,4 +98,3 @@ export default function JuegoCard({ juego, showToast, from }) {
     />
   );
 }
-

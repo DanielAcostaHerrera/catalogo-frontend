@@ -1,15 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_CATALOGO, GET_CATALOGO_FILTRADO } from "../graphql";
 import JuegoCard from "../components/JuegoCard";
 import Paginacion from "../components/Paginacion";
-import "../App.css";
 import { useLocation, useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import UpdateIcon from "@mui/icons-material/Update";
 import AddIcon from "@mui/icons-material/Add";
+import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
+import SearchIcon from "@mui/icons-material/Search";
+import "../styles/rediseño.css";
+
+const BASE = import.meta.env.BASE_URL;
+const FONDO_URL = `${BASE}fondo.png`;
 
 export default function CatalogoJuegos({ showToast }) {
     const location = useLocation();
@@ -18,8 +23,7 @@ export default function CatalogoJuegos({ showToast }) {
     const navigate = useNavigate();
 
     const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
-    const [limit] = useState(100);
-
+    const [limit, setLimit] = useState(Number(searchParams.get("limit")) || 100);
     const [openFiltros, setOpenFiltros] = useState(false);
 
     const [filtros, setFiltros] = useState({
@@ -40,6 +44,15 @@ export default function CatalogoJuegos({ showToast }) {
     const [annoMinTemp, setAnnoMinTemp] = useState(filtros.annoMin);
     const [annoMaxTemp, setAnnoMaxTemp] = useState(filtros.annoMax);
 
+    const [busqueda, setBusqueda] = useState(searchParams.get("nombre") || "");
+
+    useEffect(() => {
+        document.documentElement.style.setProperty(
+            "--bp-fondo-url",
+            `url("${FONDO_URL}")`
+        );
+    }, []);
+
     const soloAnios = (e) => {
         const allowed = ["Backspace", "Tab", "ArrowLeft", "ArrowRight", "Delete", "Enter"];
         if (!/[0-9]/.test(e.key) && !allowed.includes(e.key)) {
@@ -58,9 +71,7 @@ export default function CatalogoJuegos({ showToast }) {
     const aplicarFiltros = () => {
         const p = new URLSearchParams();
 
-        if (nombreTemp.trim() !== "") {
-            p.set("nombre", nombreTemp.trim());
-        }
+        if (nombreTemp.trim() !== "") p.set("nombre", nombreTemp.trim());
 
         const currentYear = new Date().getFullYear();
 
@@ -140,6 +151,7 @@ export default function CatalogoJuegos({ showToast }) {
         }
 
         p.set("page", 1);
+        p.set("limit", limit.toString());
         setPage(1);
 
         setFiltros({
@@ -152,6 +164,7 @@ export default function CatalogoJuegos({ showToast }) {
             precioMax: p.get("precioMax") || "",
         });
 
+        setBusqueda(p.get("nombre") || "");
         setSearchParams(p);
         setOpenFiltros(false);
     };
@@ -174,10 +187,42 @@ export default function CatalogoJuegos({ showToast }) {
         setPrecioMaxTemp("");
         setAnnoMinTemp("");
         setAnnoMaxTemp("");
+        setBusqueda("");
 
         setPage(1);
-        setSearchParams({ page: 1 });
+        setSearchParams({ page: 1, limit: limit.toString() });
         setOpenFiltros(false);
+    };
+
+    const cambiarLimit = (nuevoLimit) => {
+        setLimit(nuevoLimit);
+        setPage(1);
+        const params = {
+            ...Object.fromEntries(searchParams.entries()),
+            page: 1,
+            limit: nuevoLimit,
+        };
+        setSearchParams(params);
+    };
+
+    const aplicarBusqueda = (e) => {
+        if (e) e.preventDefault();
+        const p = new URLSearchParams(searchParams);
+        const valor = busqueda.trim();
+
+        if (valor !== "") {
+            p.set("nombre", valor);
+        } else {
+            p.delete("nombre");
+        }
+
+        p.set("page", 1);
+        p.set("limit", limit.toString());
+
+        setPage(1);
+        setFiltros((prev) => ({ ...prev, nombre: valor }));
+        setNombreTemp(valor);
+        setSearchParams(p);
     };
 
     const hayFiltros =
@@ -208,19 +253,11 @@ export default function CatalogoJuegos({ showToast }) {
         fetchPolicy: "network-only",
     });
 
-    if (loading) return <p className="catalogo-status">Cargando…</p>;
-    if (error) return <p className="catalogo-status catalogo-status--error">Error: {error.message}</p>;
+    if (loading) return <p className="bp-status">Cargando…</p>;
+    if (error) return <p className="bp-status bp-status--error">Error: {error.message}</p>;
 
-    const juegos =
-        data?.catalogo?.juegos ||
-        data?.catalogoFiltrado?.juegos ||
-        [];
-
-    const total =
-        data?.catalogo?.total ||
-        data?.catalogoFiltrado?.total ||
-        0;
-
+    const juegos = data?.catalogo?.juegos || data?.catalogoFiltrado?.juegos || [];
+    const total = data?.catalogo?.total || data?.catalogoFiltrado?.total || 0;
     const totalPages = Math.ceil(total / limit);
 
     const handleSubmit = (e) => {
@@ -230,48 +267,92 @@ export default function CatalogoJuegos({ showToast }) {
 
     return (
         <>
-            <div className="catalogo-container-moderno">
-                {/* HEADER DEL CATÁLOGO */}
-                <div className="catalogo-header-moderno">
-                    <h1 className="catalogo-titulo-moderno">🎮 Catálogo de Juegos</h1>
-                    <p className="catalogo-subtitulo-moderno">
-                        Explora nuestra colección de juegos para PC
-                    </p>
-                </div>
+            <div className="bp-bg-fixed" aria-hidden="true" />
 
-                {/* BOTONES SUPERIORES */}
-                <div className="catalogo-top-buttons-moderno">
-                    <button className="btn-dark" onClick={() => setOpenFiltros(true)}>
-                        <span className="btn-text">Filtros</span>
-                        <span className="btn-icon"><FilterListIcon /></span>
+            <div className="bp-catalogo">
+                <section className="bp-catalogo-head">
+                    <div className="bp-catalogo-head-left">
+                        <div className="bp-catalogo-icon">
+                            <SportsEsportsIcon />
+                        </div>
+                        <div>
+                            <h1 className="bp-catalogo-titulo">Catálogo de Juegos</h1>
+                            <p className="bp-catalogo-sub">
+                                Explora nuestro catálogo y encuentra tu próximo juego favorito
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="bp-catalogo-head-right">
+                        <label className="bp-limit-select">
+                            <span>Mostrar:</span>
+                            <select
+                                value={limit}
+                                onChange={(e) => cambiarLimit(Number(e.target.value))}
+                            >
+                                <option value={12}>12 por página</option>
+                                <option value={24}>24 por página</option>
+                                <option value={50}>50 por página</option>
+                                <option value={100}>100 por página</option>
+                            </select>
+                        </label>
+                    </div>
+                </section>
+
+                <div className="bp-catalogo-divider" />
+
+                <div className="bp-catalogo-actions">
+                    <button className="bp-btn" onClick={() => setOpenFiltros(true)}>
+                        <FilterListIcon />
+                        <span>Filtros</span>
                     </button>
 
                     {hayFiltros && (
-                        <button className="btn-dark" onClick={reiniciarCatalogo}>
-                            <span className="btn-icon">✕</span>
-                            <span className="btn-text">Limpiar filtros</span>
+                        <button className="bp-btn bp-btn--ghost" onClick={reiniciarCatalogo}>
+                            <span>✕</span>
+                            <span>Limpiar filtros</span>
                         </button>
                     )}
 
-                    <button className="btn-dark" onClick={() => navigate("/ultimos-estrenos-juegos")}>
-                        <span className="btn-text">Últimos estrenos</span>
-                        <span className="btn-icon"><UpdateIcon /></span>
+                    <button
+                        className="bp-btn"
+                        onClick={() => navigate("/ultimos-estrenos-juegos")}
+                    >
+                        <UpdateIcon />
+                        <span>Últimos estrenos</span>
                     </button>
 
                     {auth.isLogged && (
                         <button
-                            className="btn-dark"
+                            className="bp-btn bp-btn--accent"
                             onClick={() =>
                                 navigate("/insertar-juego", { state: { from: location.pathname } })
                             }
                         >
-                            <span className="btn-text">Añadir juego</span>
-                            <span className="btn-icon"><AddIcon /></span>
+                            <AddIcon />
+                            <span>Añadir juego</span>
                         </button>
                     )}
                 </div>
 
-                {/* DRAWER DE FILTROS */}
+                {/* BARRA DE BÚSQUEDA con botón de lupa al final */}
+                <form className="bp-search-bar" onSubmit={aplicarBusqueda}>
+                    <input
+                        type="text"
+                        className="bp-search-input"
+                        placeholder="Buscar juegos..."
+                        value={busqueda}
+                        onChange={(e) => setBusqueda(e.target.value)}
+                    />
+                    <button
+                        type="submit"
+                        className="bp-search-button"
+                        aria-label="Buscar"
+                    >
+                        <SearchIcon />
+                    </button>
+                </form>
+
                 <SwipeableDrawer
                     anchor="right"
                     open={openFiltros}
@@ -279,22 +360,36 @@ export default function CatalogoJuegos({ showToast }) {
                     onOpen={() => setOpenFiltros(true)}
                     disableDiscovery={true}
                     disableSwipeToOpen={true}
+                    slotProps={{
+                        paper: {
+                            className: "bp-drawer-fondo",
+                            sx: {
+                                backgroundColor: "#0a0e14 !important",
+                                backgroundImage: `linear-gradient(rgba(7,10,15,0.75), rgba(7,10,15,0.90)), url(${FONDO_URL}) !important`,
+                                backgroundSize: "cover !important",
+                                backgroundPosition: "center !important",
+                                backgroundRepeat: "no-repeat !important",
+                                color: "#e5e7eb !important",
+                                borderLeft: "1px solid #263041",
+                            },
+                        },
+                    }}
                 >
-                    <form className="drawer-filtros-contenido" onSubmit={handleSubmit}>
-                        <h3 className="drawer-filtros-titulo">Filtros</h3>
+                    <form className="bp-filtros" onSubmit={handleSubmit}>
+                        <h3 className="bp-filtros-titulo">Filtros</h3>
 
-                        <div className="filtro-nombre">
+                        <div className="bp-filtro">
                             <label htmlFor="nombre">Nombre</label>
                             <input
                                 id="nombre"
                                 type="text"
                                 value={nombreTemp}
                                 onChange={(e) => setNombreTemp(e.target.value)}
-                                className="filtro-input"
+                                className="bp-filtro-input"
                             />
                         </div>
 
-                        <div className="filtro-nombre">
+                        <div className="bp-filtro">
                             <label htmlFor="annoMin">Año mínimo</label>
                             <input
                                 id="annoMin"
@@ -302,11 +397,11 @@ export default function CatalogoJuegos({ showToast }) {
                                 value={annoMinTemp}
                                 onChange={(e) => setAnnoMinTemp(e.target.value)}
                                 onKeyDown={soloAnios}
-                                className="filtro-input"
+                                className="bp-filtro-input"
                             />
                         </div>
 
-                        <div className="filtro-nombre">
+                        <div className="bp-filtro">
                             <label htmlFor="annoMax">Año máximo</label>
                             <input
                                 id="annoMax"
@@ -314,11 +409,11 @@ export default function CatalogoJuegos({ showToast }) {
                                 value={annoMaxTemp}
                                 onChange={(e) => setAnnoMaxTemp(e.target.value)}
                                 onKeyDown={soloAnios}
-                                className="filtro-input"
+                                className="bp-filtro-input"
                             />
                         </div>
 
-                        <div className="filtro-nombre">
+                        <div className="bp-filtro">
                             <label htmlFor="tamanoMin">Tamaño mínimo (Gb)</label>
                             <input
                                 id="tamanoMin"
@@ -326,11 +421,11 @@ export default function CatalogoJuegos({ showToast }) {
                                 value={tamanoMinTemp}
                                 onChange={(e) => setTamanoMinTemp(e.target.value.replace(",", "."))}
                                 onKeyDown={(e) => soloNumeros(e, true)}
-                                className="filtro-input"
+                                className="bp-filtro-input"
                             />
                         </div>
 
-                        <div className="filtro-nombre">
+                        <div className="bp-filtro">
                             <label htmlFor="tamanoMax">Tamaño máximo (Gb)</label>
                             <input
                                 id="tamanoMax"
@@ -338,11 +433,11 @@ export default function CatalogoJuegos({ showToast }) {
                                 value={tamanoMaxTemp}
                                 onChange={(e) => setTamanoMaxTemp(e.target.value.replace(",", "."))}
                                 onKeyDown={(e) => soloNumeros(e, true)}
-                                className="filtro-input"
+                                className="bp-filtro-input"
                             />
                         </div>
 
-                        <div className="filtro-nombre">
+                        <div className="bp-filtro">
                             <label htmlFor="precioMin">Precio mínimo (CUP)</label>
                             <input
                                 id="precioMin"
@@ -350,11 +445,11 @@ export default function CatalogoJuegos({ showToast }) {
                                 value={precioMinTemp}
                                 onChange={(e) => setPrecioMinTemp(e.target.value)}
                                 onKeyDown={(e) => soloNumeros(e, false)}
-                                className="filtro-input"
+                                className="bp-filtro-input"
                             />
                         </div>
 
-                        <div className="filtro-nombre">
+                        <div className="bp-filtro">
                             <label htmlFor="precioMax">Precio máximo (CUP)</label>
                             <input
                                 id="precioMax"
@@ -362,17 +457,17 @@ export default function CatalogoJuegos({ showToast }) {
                                 value={precioMaxTemp}
                                 onChange={(e) => setPrecioMaxTemp(e.target.value)}
                                 onKeyDown={(e) => soloNumeros(e, false)}
-                                className="filtro-input"
+                                className="bp-filtro-input"
                             />
                         </div>
 
-                        <div className="drawer-filtros-botones">
-                            <button type="submit" className="btn-dark">
+                        <div className="bp-filtros-botones">
+                            <button type="submit" className="bp-btn bp-btn--accent">
                                 Aplicar filtros
                             </button>
                             <button
                                 type="button"
-                                className="btn-dark"
+                                className="bp-btn bp-btn--ghost"
                                 onClick={reiniciarCatalogo}
                             >
                                 Limpiar filtros
@@ -381,8 +476,7 @@ export default function CatalogoJuegos({ showToast }) {
                     </form>
                 </SwipeableDrawer>
 
-                {/* GRID DE JUEGOS */}
-                <div className="catalogo-grid-moderno">
+                <div className="bp-catalogo-grid">
                     {juegos.map((j) => (
                         <JuegoCard
                             key={j.Id}
@@ -393,19 +487,24 @@ export default function CatalogoJuegos({ showToast }) {
                     ))}
                 </div>
 
-                {/* PAGINACIÓN */}
-                <Paginacion
-                    page={page}
-                    totalPages={totalPages}
-                    onPageChange={(p) => {
-                        setPage(p);
-                        const params = {
-                            ...Object.fromEntries(searchParams.entries()),
-                            page: p,
-                        };
-                        setSearchParams(params);
-                    }}
-                />
+                <div className="bp-catalogo-paginacion">
+                    <span className="bp-catalogo-count">
+                        Mostrando 1 - {Math.min(limit, total)} de {total.toLocaleString()} juegos
+                    </span>
+
+                    <Paginacion
+                        page={page}
+                        totalPages={totalPages}
+                        onPageChange={(p) => {
+                            setPage(p);
+                            const params = {
+                                ...Object.fromEntries(searchParams.entries()),
+                                page: p,
+                            };
+                            setSearchParams(params);
+                        }}
+                    />
+                </div>
             </div>
         </>
     );

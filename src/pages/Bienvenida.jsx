@@ -1,4 +1,4 @@
-import { useEffect, useRef, useReducer } from "react";
+import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -7,16 +7,39 @@ import {
     GET_ULTIMOS_ESTRENOS_ANIMADOS,
     GET_ULTIMOS_ESTRENOS_ANIMES,
 } from "../graphql";
-import Carrusel from "../components/Carrusel";
-import { tamanoAMb } from "../utils/FormatoJuego";
+import "../styles/rediseño.css";
 
 const PORTADAS_BASE = "https://catalogo-backend-f4sk.onrender.com/portadas";
 
+const BASE = import.meta.env.BASE_URL;
+
+const FONDO_URL = `${BASE}fondo.png`;
+const HERO_URL = `${BASE}hero.png`;
+
 const CATEGORIAS = [
-    { ruta: "/catalogo-juegos", icon: "🎮", nombre: "Juegos" },
-    { ruta: "/catalogo-series", icon: "🎬", nombre: "Series" },
-    { ruta: "/catalogo-animados", icon: "🐭", nombre: "Animados" },
-    { ruta: "/catalogo-animes", icon: "🍥", nombre: "Animes" },
+    {
+        ruta: "/catalogo-juegos",
+        imagen: `${BASE}categorias/juegos-pc.png`,
+    },
+    {
+        ruta: "/catalogo-series",
+        imagen: `${BASE}categorias/series.png`,
+    },
+    {
+        ruta: "/catalogo-animados",
+        imagen: `${BASE}categorias/animados.png`,
+    },
+    {
+        ruta: "/catalogo-animes",
+        imagen: `${BASE}categorias/animes.png`,
+    },
+];
+
+const TABS_ACTUALIZACIONES = [
+    { id: "juegos", label: "Juegos PC" },
+    { id: "series", label: "Series" },
+    { id: "animados", label: "Animados" },
+    { id: "animes", label: "Animes" },
 ];
 
 function coverUrl(folder, fileName) {
@@ -45,270 +68,264 @@ function mapSeriesLike(items, folder, tipo) {
     }));
 }
 
-function CarruselSkeleton() {
+function SkeletonFila() {
     return (
-        <div className="carousel-skeleton" aria-hidden="true">
-            {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="carousel-skeleton-card" />
+        <div className="bp-skeleton-row">
+            {Array.from({ length: 7 }).map((_, i) => (
+                <div key={i} className="bp-skeleton-card" />
             ))}
         </div>
     );
 }
 
-function FilaCarrusel({ titulo, verLabel, onVer, loading, error, items }) {
-    return (
-        <div className="bienvenida-nuevo-carrusel-wrapper">
-            <div className="bienvenida-nuevo-carrusel-header">
-                <h3 className="bienvenida-nuevo-carrusel-titulo">{titulo}</h3>
-                <button type="button" className="bienvenida-nuevo-carrusel-ver" onClick={onVer}>
-                    {verLabel}
-                </button>
-            </div>
-            {loading && <CarruselSkeleton />}
-            {error && <p className="bienvenida-nuevo-error">No se pudo cargar esta sección.</p>}
-            {!loading && !error && <Carrusel items={items} />}
-        </div>
-    );
-}
-
-// ============================================================
-// REDUCER para manejar el índice de los destacados
-// ============================================================
-function featuredReducer(state, action) {
-    switch (action.type) {
-        case "SET_INDEX":
-            return { ...state, index: action.payload };
-        case "NEXT":
-            return {
-                ...state,
-                index: state.total > 0 ? (state.index + 1) % state.total : 0,
-            };
-        case "SET_TOTAL":
-            return {
-                ...state,
-                total: action.payload,
-                // Si el índice actual es mayor o igual al nuevo total, lo reiniciamos
-                index: state.index >= action.payload ? 0 : state.index,
-            };
-        default:
-            return state;
-    }
-}
-
-// ============================================================
-// COMPONENTE PRINCIPAL
-// ============================================================
 export default function Bienvenida() {
     const navigate = useNavigate();
     const location = useLocation();
-    const go = (path) => navigate(path, { state: { from: location.pathname } });
 
-    const pauseFeaturedRef = useRef(false);
+    const go = (path) =>
+        navigate(path, {
+            state: { from: location.pathname },
+        });
 
-    // -------- QUERIES --------
-    const { data: juegosData, loading: juegosLoading, error: juegosError } = useQuery(
-        GET_ULTIMOS_ESTRENOS,
-        { variables: { limit: 25 } }
-    );
+    const [tabActiva, setTabActiva] = useState("juegos");
 
-    const { data: seriesData, loading: seriesLoading, error: seriesError } = useQuery(
-        GET_ULTIMOS_ESTRENOS_SERIES,
-        { variables: { limit: 25 } }
-    );
+    const {
+        data: juegosData,
+        loading: juegosLoading,
+        error: juegosError,
+    } = useQuery(GET_ULTIMOS_ESTRENOS, { variables: { limit: 25 } });
 
-    const { data: animadosData, loading: animadosLoading, error: animadosError } = useQuery(
-        GET_ULTIMOS_ESTRENOS_ANIMADOS,
-        { variables: { limit: 25 } }
-    );
+    const {
+        data: seriesData,
+        loading: seriesLoading,
+        error: seriesError,
+    } = useQuery(GET_ULTIMOS_ESTRENOS_SERIES, { variables: { limit: 25 } });
 
-    const { data: animesData, loading: animesLoading, error: animesError } = useQuery(
-        GET_ULTIMOS_ESTRENOS_ANIMES,
-        { variables: { limit: 25 } }
-    );
+    const {
+        data: animadosData,
+        loading: animadosLoading,
+        error: animadosError,
+    } = useQuery(GET_ULTIMOS_ESTRENOS_ANIMADOS, { variables: { limit: 25 } });
 
-    // -------- DATOS --------
+    const {
+        data: animesData,
+        loading: animesLoading,
+        error: animesError,
+    } = useQuery(GET_ULTIMOS_ESTRENOS_ANIMES, { variables: { limit: 25 } });
+
     const juegos = juegosData?.ultimosEstrenos?.juegos || [];
     const series = seriesData?.ultimosEstrenosSeries?.series || [];
     const animados = animadosData?.ultimosEstrenosAnimados?.series || [];
     const animes = animesData?.ultimosEstrenosAnimes?.animes || [];
 
-    // -------- DESTACADOS: Los 5 juegos más grandes de los últimos 25 --------
-    const destacados = [...juegos]
-        .sort((a, b) => tamanoAMb(b.TamanoFormateado) - tamanoAMb(a.TamanoFormateado))
-        .slice(0, 5);
+    const porCategoria = {
+        juegos: mapJuegos(juegos),
+        series: mapSeriesLike(series, "Portadas Series", "serie"),
+        animados: mapSeriesLike(animados, "Portadas Animados", "animado"),
+        animes: mapSeriesLike(animes, "Portadas Anime", "anime"),
+    };
 
-    // -------- useReducer para el índice de destacados --------
-    const [featuredState, dispatchFeatured] = useReducer(featuredReducer, {
-        index: 0,
-        total: destacados.length,
-    });
+    const actualizaciones = porCategoria[tabActiva] || [];
 
-    const featuredIndex = featuredState.index;
-    const featured = destacados[featuredIndex] || destacados[0];
+    const cargandoTab =
+        tabActiva === "juegos"
+            ? juegosLoading
+            : tabActiva === "series"
+            ? seriesLoading
+            : tabActiva === "animados"
+            ? animadosLoading
+            : animesLoading;
 
-    // -------- Sincronizar el total cuando cambian los destacados --------
-    useEffect(() => {
-        dispatchFeatured({ type: "SET_TOTAL", payload: destacados.length });
-    }, [destacados.length]);
+    const errorTab =
+        tabActiva === "juegos"
+            ? juegosError
+            : tabActiva === "series"
+            ? seriesError
+            : tabActiva === "animados"
+            ? animadosError
+            : animesError;
 
-    // -------- Auto-play de destacados (cada 5 segundos) --------
-    useEffect(() => {
-        if (destacados.length < 2) return undefined;
-
-        const id = setInterval(() => {
-            if (pauseFeaturedRef.current) return;
-            dispatchFeatured({ type: "NEXT" });
-        }, 5000);
-
-        return () => clearInterval(id);
-    }, [destacados.length]);
-
-    // ============================================================
-    // RENDER
-    // ============================================================
     return (
-        <div className="bienvenida-nuevo">
-            {/* ====== HERO ====== */}
-            <section className="bienvenida-nuevo-hero">
-                <p className="bienvenida-nuevo-kicker">Catálogo digital</p>
-                <h1 className="bienvenida-nuevo-title">PixelPlay Habana</h1>
-                <p className="bienvenida-nuevo-descripcion">
-                    El punto de encuentro para los amantes de los videojuegos de PC y las mejores series.
-                    Estrenos y clásicos seleccionados para que encuentres justo lo que buscas.
-                </p>
+        <>
+            <div
+                className="bp-bg-fixed"
+                aria-hidden="true"
+                style={{
+                    backgroundImage: `
+                        linear-gradient(
+                            rgba(7,10,15,.55),
+                            rgba(7,10,15,.85)
+                        ),
+                        url(${FONDO_URL})
+                    `,
+                }}
+            />
 
-                <div className="bienvenida-nuevo-categorias">
-                    {CATEGORIAS.map((cat) => (
-                        <button
-                            key={cat.ruta}
-                            type="button"
-                            className="bienvenida-nuevo-categoria"
-                            onClick={() => go(cat.ruta)}
-                        >
-                            <span className="bienvenida-nuevo-categoria-icon">{cat.icon}</span>
-                            <span className="bienvenida-nuevo-categoria-nombre">{cat.nombre}</span>
-                            <span className="bienvenida-nuevo-categoria-hint">{cat.hint}</span>
-                        </button>
-                    ))}
-                </div>
-            </section>
+            <div className="bp-root">
+                <section className="bp-hero">
+                    <img
+                        src={HERO_URL}
+                        alt=""
+                        className="bp-hero-bg"
+                        aria-hidden="true"
+                    />
 
-            {/* ====== DESTACADOS ====== */}
-            <section className="store-featured" aria-label="Destacados">
-                {juegosLoading && <div className="store-featured-skeleton" />}
-                {juegosError && (
-                    <p className="bienvenida-nuevo-error">No se pudieron cargar los destacados.</p>
-                )}
-                {!juegosLoading && !juegosError && featured && (
-                    <div
-                        className="store-featured-layout"
-                        onMouseEnter={() => {
-                            pauseFeaturedRef.current = true;
-                        }}
-                        onMouseLeave={() => {
-                            pauseFeaturedRef.current = false;
-                        }}
-                    >
-                        <button
-                            type="button"
-                            className="store-featured-main"
-                            onClick={() => go(`/juego/${featured.Id}`)}
-                        >
-                            <img
-                                key={featured.Id}
-                                src={coverUrl("Portadas Juegos", featured.Portada)}
-                                alt={featured.Nombre}
-                            />
-                        </button>
+                    <div className="bp-hero-content">
+                        <p className="bp-kicker">¡Bienvenido a</p>
 
-                        <div className="store-featured-side">
-                            <div className="store-featured-info">
-                                <span className="store-featured-badge">Destacado en la tienda</span>
-                                <h2>{featured.Nombre}</h2>
-                                <p>
-                                    {[featured.AnnoAct, featured.TamanoFormateado]
-                                        .filter(Boolean)
-                                        .join(" · ")}
-                                </p>
-                            </div>
+                        <h1 className="bp-title">
+                            PixelPlay
+                            <span>Habana!</span>
+                        </h1>
 
-                            <div className="store-featured-thumbs">
-                                {destacados.map((juego, index) => (
-                                    <button
-                                        type="button"
-                                        key={juego.Id}
-                                        className={`store-featured-thumb${
-                                            index === featuredIndex ? " is-active" : ""
-                                        }`}
-                                        onMouseEnter={() =>
-                                            dispatchFeatured({
-                                                type: "SET_INDEX",
-                                                payload: index,
-                                            })
-                                        }
-                                        onFocus={() =>
-                                            dispatchFeatured({
-                                                type: "SET_INDEX",
-                                                payload: index,
-                                            })
-                                        }
-                                        onClick={() => go(`/juego/${juego.Id}`)}
-                                    >
-                                        <img
-                                            src={coverUrl("Portadas Juegos", juego.Portada)}
-                                            alt=""
-                                        />
-                                        <span>{juego.Nombre}</span>
-                                    </button>
-                                ))}
-                            </div>
+                        <p className="bp-descripcion">
+                            Tu catálogo digital de videojuegos, series, anime y
+                            animados en un solo lugar.
+                        </p>
+
+                        <p className="bp-hero-extra">
+                            Explora, descubre y disfruta tus favoritos. El
+                            entretenimiento que buscas está aquí.
+                        </p>
+
+                    </div>
+                </section>
+
+                <section className="bp-categorias-section">
+                    <div className="bp-section-header">
+                        <h2>🎮 Nuestro Catálogo</h2>
+
+                    </div>
+
+                    <div className="bp-categorias-grid">
+                        {CATEGORIAS.map((cat) => (
+                            <button
+                                key={cat.ruta}
+                                className="bp-categoria-card"
+                                style={{
+                                    backgroundImage: `url(${cat.imagen})`,
+                                }}
+                                onClick={() => go(cat.ruta)}
+                            >
+                                <span className="bp-categoria-icon">
+                                    {cat.icon}
+                                </span>
+
+                                <span className="bp-categoria-name">
+                                    {cat.nombre}
+                                </span>
+
+                                <span className="bp-categoria-arrow">→</span>
+                            </button>
+                        ))}
+                    </div>
+                </section>
+
+                <section className="bp-beneficios">
+                    <div className="bp-beneficio">
+                        <span>🔒</span>
+                        <div>
+                            <strong>Compra segura</strong>
+                            <p>Tus datos protegidos</p>
                         </div>
                     </div>
-                )}
-            </section>
 
-            {/* ====== CARRUSELES ====== */}
-            <section className="bienvenida-nuevo-lanzamientos">
-                <div className="bienvenida-nuevo-section-head">
-                    <h2 className="bienvenida-nuevo-section-title">Últimos lanzamientos</h2>
-                    <p className="bienvenida-nuevo-section-sub">Lo más reciente de cada catálogo</p>
-                </div>
+                    <div className="bp-beneficio">
+                        <span>⚡</span>
+                        <div>
+                            <strong>Proceso rápido</strong>
+                            <p>Fácil y sin complicaciones</p>
+                        </div>
+                    </div>
 
-                <div className="bienvenida-nuevo-carruseles">
-                    <FilaCarrusel
-                        titulo="Juegos"
-                        verLabel="Ver todos"
-                        onVer={() => go("/catalogo-juegos")}
-                        loading={juegosLoading}
-                        error={juegosError}
-                        items={mapJuegos(juegos)}
-                    />
-                    <FilaCarrusel
-                        titulo="Series"
-                        verLabel="Ver todas"
-                        onVer={() => go("/catalogo-series")}
-                        loading={seriesLoading}
-                        error={seriesError}
-                        items={mapSeriesLike(series, "Portadas Series", "serie")}
-                    />
-                    <FilaCarrusel
-                        titulo="Animados"
-                        verLabel="Ver todos"
-                        onVer={() => go("/catalogo-animados")}
-                        loading={animadosLoading}
-                        error={animadosError}
-                        items={mapSeriesLike(animados, "Portadas Animados", "animado")}
-                    />
-                    <FilaCarrusel
-                        titulo="Animes"
-                        verLabel="Ver todos"
-                        onVer={() => go("/catalogo-animes")}
-                        loading={animesLoading}
-                        error={animesError}
-                        items={mapSeriesLike(animes, "Portadas Anime", "anime")}
-                    />
-                </div>
-            </section>
-        </div>
+                    <div className="bp-beneficio">
+                        <span>🎧</span>
+                        <div>
+                            <strong>Soporte confiable</strong>
+                            <p>Estamos para ayudarte</p>
+                        </div>
+                    </div>
+
+                    <div className="bp-beneficio">
+                        <span>⭐</span>
+                        <div>
+                            <strong>Mejor selección</strong>
+                            <p>Contenido actualizado</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section
+                    className="bp-actualizaciones"
+                    aria-label="Últimas actualizaciones"
+                >
+                    <div className="bp-act-head">
+                        <h2 className="bp-act-titulo">
+                            <span className="bp-bolt">⚡</span>
+                            Últimas actualizaciones
+                        </h2>
+                    </div>
+
+                    <div className="bp-act-tabs">
+                        {TABS_ACTUALIZACIONES.map((tab) => (
+                            <button
+                                key={tab.id}
+                                className={`bp-act-tab${
+                                    tabActiva === tab.id ? " is-active" : ""
+                                }`}
+                                onClick={() => setTabActiva(tab.id)}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    {cargandoTab && <SkeletonFila />}
+
+                    {errorTab && (
+                        <p className="bp-error">
+                            No se pudo cargar esta sección.
+                        </p>
+                    )}
+
+                    {!cargandoTab && !errorTab && (
+                        <div className="bp-act-track">
+                            {actualizaciones.map((item) => (
+                                <button
+                                    key={`${item.tipo}-${item.id}`}
+                                    className="bp-act-card"
+                                    onClick={() =>
+                                        go(
+                                            item.tipo === "juego"
+                                                ? `/juego/${item.id}`
+                                                : `/${item.tipo}/${item.id}`
+                                        )
+                                    }
+                                >
+                                    <div className="bp-act-cover">
+                                        <img
+                                            src={item.portada}
+                                            alt={item.titulo}
+                                            loading="lazy"
+                                        />
+
+                                        <span className="bp-act-badge">
+                                            {item.tipo === "juego"
+                                                ? "JUEGO PC"
+                                                : item.tipo.toUpperCase()}
+                                        </span>
+                                    </div>
+
+                                    <div className="bp-act-body">
+                                        <h4>{item.titulo}</h4>
+                                        <p>{item.meta}</p>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            </div>
+        </>
     );
 }

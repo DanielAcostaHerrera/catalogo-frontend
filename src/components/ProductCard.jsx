@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import AddToCartButton from "../components/AddToCartButton";
+import AddToCartButton from "./AddToCartButton";
 
 export default function ProductCard({
   portadaUrl,
@@ -32,9 +32,7 @@ export default function ProductCard({
           />
         </div>
 
-        <h3 className="ProductCardTitulo">
-          {titulo}
-        </h3>
+        <h3 className="ProductCardTitulo">{titulo}</h3>
         {meta ? <p className="ProductCardMeta">{meta}</p> : null}
       </Link>
 
