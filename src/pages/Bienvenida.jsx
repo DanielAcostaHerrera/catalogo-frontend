@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import EditIcon from "@mui/icons-material/Edit";
 import {
     GET_ULTIMOS_ESTRENOS,
     GET_ULTIMOS_ESTRENOS_SERIES,
@@ -81,11 +83,29 @@ function SkeletonFila() {
 export default function Bienvenida() {
     const navigate = useNavigate();
     const location = useLocation();
+    const auth = useAuth();
+
+    const esAdmin = auth.isLogged && auth.user?.rol === "admin";
 
     const go = (path) =>
         navigate(path, {
             state: { from: location.pathname },
         });
+
+    const rutaEditar = (item) => {
+        switch (item.tipo) {
+            case "juego":
+                return `/editar-juego/${item.id}`;
+            case "serie":
+                return `/editar-serie/${item.id}`;
+            case "animado":
+                return `/editar-animado/${item.id}`;
+            case "anime":
+                return `/editar-anime/${item.id}`;
+            default:
+                return "/";
+        }
+    };
 
     const [tabActiva, setTabActiva] = useState("juegos");
 
@@ -187,20 +207,19 @@ export default function Bienvenida() {
                             Explora, descubre y disfruta tus favoritos. El
                             entretenimiento que buscas está aquí.
                         </p>
-
                     </div>
                 </section>
 
                 <section className="bp-categorias-section">
                     <div className="bp-section-header">
                         <h2>🎮 Nuestro Catálogo</h2>
-
                     </div>
 
                     <div className="bp-categorias-grid">
                         {CATEGORIAS.map((cat) => (
                             <button
                                 key={cat.ruta}
+                                type="button"
                                 className="bp-categoria-card"
                                 style={{
                                     backgroundImage: `url(${cat.imagen})`,
@@ -270,6 +289,7 @@ export default function Bienvenida() {
                         {TABS_ACTUALIZACIONES.map((tab) => (
                             <button
                                 key={tab.id}
+                                type="button"
                                 className={`bp-act-tab${
                                     tabActiva === tab.id ? " is-active" : ""
                                 }`}
@@ -291,36 +311,53 @@ export default function Bienvenida() {
                     {!cargandoTab && !errorTab && (
                         <div className="bp-act-track">
                             {actualizaciones.map((item) => (
-                                <button
+                                <div
                                     key={`${item.tipo}-${item.id}`}
-                                    className="bp-act-card"
-                                    onClick={() =>
-                                        go(
-                                            item.tipo === "juego"
-                                                ? `/juego/${item.id}`
-                                                : `/${item.tipo}/${item.id}`
-                                        )
-                                    }
+                                    className="bp-act-card bp-act-card-admin"
                                 >
-                                    <div className="bp-act-cover">
-                                        <img
-                                            src={item.portada}
-                                            alt={item.titulo}
-                                            loading="lazy"
-                                        />
+                                    <button
+                                        type="button"
+                                        className="bp-act-card-link"
+                                        onClick={() =>
+                                            go(
+                                                item.tipo === "juego"
+                                                    ? `/juego/${item.id}`
+                                                    : `/${item.tipo}/${item.id}`
+                                            )
+                                        }
+                                    >
+                                        <div className="bp-act-cover">
+                                            <img
+                                                src={item.portada}
+                                                alt={item.titulo}
+                                                loading="lazy"
+                                            />
 
-                                        <span className="bp-act-badge">
-                                            {item.tipo === "juego"
-                                                ? "JUEGO PC"
-                                                : item.tipo.toUpperCase()}
-                                        </span>
-                                    </div>
+                                            <span className="bp-act-badge">
+                                                {item.tipo === "juego"
+                                                    ? "JUEGO PC"
+                                                    : item.tipo.toUpperCase()}
+                                            </span>
+                                        </div>
 
-                                    <div className="bp-act-body">
-                                        <h4>{item.titulo}</h4>
-                                        <p>{item.meta}</p>
-                                    </div>
-                                </button>
+                                        <div className="bp-act-body">
+                                            <h4>{item.titulo}</h4>
+                                            <p>{item.meta}</p>
+                                        </div>
+                                    </button>
+
+                                    {esAdmin && (
+                                        <button
+                                            type="button"
+                                            className="bp-act-editar"
+                                            title={`Editar ${item.titulo}`}
+                                            aria-label={`Editar ${item.titulo}`}
+                                            onClick={() => go(rutaEditar(item))}
+                                        >
+                                            <EditIcon fontSize="small" />
+                                        </button>
+                                    )}
+                                </div>
                             ))}
                         </div>
                     )}
