@@ -94,16 +94,18 @@ body {
 }
 
 .bp-bg-fixed {
-  position: fixed;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  z-index: 0 !important;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(7,10,15,0.55), rgba(7,10,15,0.78)),
-    var(--bp-fondo-url);
+    position: fixed;
+    inset: 0;
+    z-index: 0 !important;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(rgba(7,10,15,0.55), rgba(7,10,15,0.78)),
+        var(--bp-fondo-url);
+
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 /*==================================================
@@ -3309,5 +3311,138 @@ body {
     .auth-logo{
         width:60px;
         height:60px;
+    }
+}
+
+/*==================================================
+  PAGINA 404
+==================================================*/
+
+.nf-container{
+    position:relative;
+    z-index:2;
+
+    height:100%;
+    min-height:0;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+
+    padding:40px;
+    box-sizing:border-box;
+    overflow:hidden;
+
+    transform:translateY(30vh);
+}
+
+.nf-container h1{
+    color:#fff;
+    font-size:42px;
+    margin:25px 0 15px;
+    font-weight:900;
+}
+
+.nf-container p{
+    color:#eee;
+    font-size:22px;
+    margin-bottom:35px;
+}
+
+.nf-container p span{
+    color:#b64cff;
+    font-weight:800;
+}
+
+.nf-buttons{
+    display:flex;
+    gap:20px;
+}
+
+.nf-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+
+    padding:15px 30px;
+    border-radius:14px;
+    border:none;
+
+    cursor:pointer;
+    text-decoration:none;
+
+    font-size:18px;
+    font-weight:700;
+
+    transition:.25s ease;
+}
+
+.nf-btn-primary{
+    background:#8d2cff;
+    color:white;
+    box-shadow:0 0 20px rgba(141,44,255,.45);
+}
+
+.nf-btn-primary:hover{
+    background:#a34cff;
+    transform:translateY(-3px);
+    box-shadow:0 0 35px rgba(141,44,255,.75);
+}
+
+.nf-btn-secondary{
+    background:rgba(20,20,35,.8);
+    color:white;
+    border:1px solid rgba(182,76,255,.35);
+    backdrop-filter:blur(8px);
+}
+
+.nf-btn-secondary:hover{
+    background:rgba(40,40,60,.95);
+    border-color:#b64cff;
+    transform:translateY(-3px);
+    box-shadow:0 0 25px rgba(182,76,255,.35);
+}
+
+.nf-bg-clear{
+    background-image:
+        linear-gradient(rgba(7,10,15,0.15),rgba(7,10,15,0.30)),
+        var(--bp-fondo-url) !important;
+}
+
+body:has(.nf-container) .app-main{
+    padding:0;
+    overflow:hidden;
+}
+
+@media(max-width:700px){
+
+    .nf-container{
+        padding:25px;
+        transform:translateY(25vh);
+    }
+
+    .nf-container h1{
+        font-size:30px;
+    }
+
+    .nf-buttons{
+        flex-direction:row;
+        justify-content:center;
+        gap:12px;
+        width:auto;
+    }
+
+    .nf-btn{
+        width:auto;
+        padding:12px 18px;
+        font-size:15px;
+        border-radius:12px;
+    }
+
+    .nf-btn svg{
+        font-size:20px;
     }
 }

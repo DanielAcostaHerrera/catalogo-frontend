@@ -40,6 +40,7 @@ import AccesoDenegado from "./pages/AccesoDenegado";
 
 import { CartProvider } from "./context/CartProvider";
 import { AuthProvider } from "./context/AuthProvider";
+import NotFound from "./pages/NotFound";
 
 /* 🔹 Toastify */
 import { ToastContainer, toast } from "react-toastify";
@@ -92,6 +93,7 @@ function AppContent() {
               <Route path="/carrito" element={<CarritoView showToast={showToast} />} />
               <Route path="/" element={<Bienvenida showToast={showToast} />} />
               <Route path="/acceso-denegado" element={<AccesoDenegado />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
 
