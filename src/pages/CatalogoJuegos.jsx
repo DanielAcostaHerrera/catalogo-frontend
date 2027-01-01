@@ -4,6 +4,7 @@ import { GET_CATALOGO, GET_CATALOGO_FILTRADO } from "../graphql";
 import JuegoCard from "../components/JuegoCard";
 import Paginacion from "../components/Paginacion";
 import { useLocation, useSearchParams, useNavigate } from "react-router-dom";
+import { useRestaurarScroll } from "../hooks/useRestaurarScroll";
 import { useAuth } from "../context/AuthContext";
 import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import FilterListIcon from "@mui/icons-material/FilterList";
@@ -252,6 +253,8 @@ export default function CatalogoJuegos({ showToast }) {
         variables,
         fetchPolicy: "network-only",
     });
+
+    useRestaurarScroll(!loading);
 
     if (loading) return <p className="bp-status">Cargando…</p>;
     if (error) return <p className="bp-status bp-status--error">Error: {error.message}</p>;

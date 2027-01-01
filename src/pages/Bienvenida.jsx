@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
+import { useRestaurarScroll } from "../hooks/useRestaurarScroll";
 import { useAuth } from "../context/AuthContext";
 import EditIcon from "@mui/icons-material/Edit";
 import {
@@ -80,9 +81,16 @@ function SkeletonFila() {
     );
 }
 
+function tabInicial(historyKey, tipoNav) {
+    if (tipoNav !== "POP") return "juegos";
+    const saved = sessionStorage.getItem(`pph-bienvenida-tab:${historyKey}`);
+    return TABS_ACTUALIZACIONES.some((tab) => tab.id === saved) ? saved : "juegos";
+}
+
 export default function Bienvenida() {
     const navigate = useNavigate();
     const location = useLocation();
+    const tipoNav = useNavigationType();
     const auth = useAuth();
 
     const esAdmin = auth.isLogged && auth.user?.rol === "admin";
@@ -107,7 +115,13 @@ export default function Bienvenida() {
         }
     };
 
-    const [tabActiva, setTabActiva] = useState("juegos");
+    const [tabActiva, setTabActiva] = useState(() =>
+        tabInicial(location.key, tipoNav)
+    );
+
+    useEffect(() => {
+        sessionStorage.setItem(`pph-bienvenida-tab:${location.key}`, tabActiva);
+    }, [tabActiva, location.key]);
 
     const {
         data: juegosData,
@@ -164,6 +178,8 @@ export default function Bienvenida() {
             : tabActiva === "animados"
             ? animadosError
             : animesError;
+
+    useRestaurarScroll(!cargandoTab);
 
     return (
         <>

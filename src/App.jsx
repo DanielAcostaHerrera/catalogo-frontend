@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
+import { ScrollAlCambiarRuta } from "./hooks/useRestaurarScroll";
 import "./styles/rediseño.css";
 
 /* 🔹 JUEGOS */
@@ -54,6 +55,7 @@ function AppContent() {
     <div className="app-container">
       <AuthProvider>
         <CartProvider>
+          <ScrollAlCambiarRuta />
           <Header />
 
           <main className="app-main">

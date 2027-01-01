@@ -4,6 +4,7 @@ import { GET_CATALOGO_ANIMADOS, GET_CATALOGO_ANIMADOS_FILTRADO } from "../graphq
 import AnimadoCard from "../components/AnimadoCard";
 import Paginacion from "../components/Paginacion";
 import { useLocation, useSearchParams, useNavigate } from "react-router-dom";
+import { useRestaurarScroll } from "../hooks/useRestaurarScroll";
 import { useAuth } from "../context/AuthContext";
 import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import FilterListIcon from "@mui/icons-material/FilterList";
@@ -61,6 +62,8 @@ export default function CatalogoAnimados({ showToast }) {
         variables,
         fetchPolicy: "network-only",
     });
+
+    useRestaurarScroll(Boolean(precios) && !loading);
 
     if (!precios) return <p className="bp-status">Cargando precios…</p>;
     if (loading) return <p className="bp-status">Cargando…</p>;

@@ -4,6 +4,7 @@ import { GET_CATALOGO_SERIES, GET_CATALOGO_SERIES_FILTRADO } from "../graphql";
 import SerieCard from "../components/SerieCard";
 import Paginacion from "../components/Paginacion";
 import { useLocation, useSearchParams, useNavigate } from "react-router-dom";
+import { useRestaurarScroll } from "../hooks/useRestaurarScroll";
 import { useAuth } from "../context/AuthContext";
 import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import FilterListIcon from "@mui/icons-material/FilterList";
@@ -61,6 +62,8 @@ export default function CatalogoSeries({ showToast }) {
         variables,
         fetchPolicy: "network-only",
     });
+
+    useRestaurarScroll(Boolean(precios) && !loading);
 
     if (!precios) {
         return <p className="bp-status">Cargando precios…</p>;

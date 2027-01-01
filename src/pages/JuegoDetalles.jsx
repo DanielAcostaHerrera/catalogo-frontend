@@ -145,7 +145,6 @@ export default function JuegoDetalles({ showToast }) {
             <div className="bp-bg-fixed" aria-hidden="true" />
 
             <div className="bp-detalle-page">               
-
                 <div className="bp-detalle-layout">
                     <div className="bp-detalle-main">
                         <div className="bp-detalle-portada">

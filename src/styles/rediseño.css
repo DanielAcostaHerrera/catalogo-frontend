@@ -170,7 +170,7 @@ body {
 .bp-logo-img{
   width:58px;
   height:58px;
-  object-fit:contain;
+  object-fit:fill;
   transition:.3s;
 }
 
@@ -974,7 +974,7 @@ body {
 .bp-act-cover img{
   width:100%;
   height:100%;
-  object-fit:cover;
+  object-fit:fill;
   display:block;
 }
 
@@ -2117,7 +2117,7 @@ body {
 .bp-carrito-item-img{
   width:64px;
   height:84px;
-  object-fit:cover;
+  object-fit:fill;
   border-radius:10px;
   flex-shrink:0;
   background:#0b1020;
@@ -2520,17 +2520,23 @@ body {
 }
 
 .bp-detalle-portada{
-  display:flex;
-  flex-direction:column;
-  gap:10px;
+  width: 300px;
+  height: 450px;          
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0b1020;
 }
 
 .bp-detalle-portada-img{
-  width:100%;
-  height:auto;
-  border-radius:14px;
-  display:block;
-  object-fit:cover;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;       
+  object-position: center;
+  display: block;
+  border-radius: 12px;
+  background: #0b1020;
 }
 
 .bp-detalle-info{
@@ -2821,6 +2827,7 @@ body {
 
   .bp-detalle-portada{
     width:200px;
+    height:300px;
   }
 
   .bp-detalle-meta{
@@ -2845,8 +2852,8 @@ body {
   }
 
   .bp-detalle-portada{
-    width:100%;
-    max-width:300px;
+    width:200px;
+    height:250px;
   }
 
   .bp-detalle-card{
@@ -3156,7 +3163,7 @@ body {
 .auth-logo{
     width:75px;
     height:75px;
-    object-fit:contain;
+    object-fit:fill;
     margin:0 auto 8px;
     display:block;
 }
